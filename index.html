@@ -1252,6 +1252,31 @@
       border-radius: 999px;
     }
 
+
+    /* Base venue & access tab + map toggle */
+    .cat-tab-btn.active[data-cat="base"] { background: #2E5B4E; color: #fff; border-color: #2E5B4E; }
+    .dock-cat-btn.active[data-cat="base"] { background: #2E5B4E; color: #fff; border-color: #2E5B4E; }
+    .base-toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 999px;
+      padding: 3px 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .base-toggle-label input {
+      accent-color: #fff;
+      cursor: pointer;
+    }
+    .pin-venue { background: #2E7D32; font-size: 14px; }
+
     footer {
       text-align: center;
       padding: 24px 16px 96px;
@@ -1287,8 +1312,9 @@
       <div class="hero-legend" aria-label="ピン凡例">
         <span class="legend-item"><span class="dot" style="background:var(--pink-accent)"></span>🌸 花装飾</span>
         <span class="legend-item"><span class="dot" style="background:var(--green-main)"></span>🎟️ チケット優待（市内）</span>
-        <span class="legend-item"><span class="dot" style="background:var(--navy-accent)"></span>🚌 シャトルバス乗り場</span>
-        <span class="legend-item"><span class="dot" style="background:var(--purple-accent)"></span>🎪 サテライト会場</span>
+        <span class="legend-item"><span class="dot" style="background:#2E7D32"></span>🌿 メイン会場（常設）</span>
+        <span class="legend-item"><span class="dot" style="background:var(--purple-accent)"></span>🎪 サテライト（常設）</span>
+        <span class="legend-item"><span class="dot" style="background:var(--navy-accent)"></span>🚌 シャトルバス（常設）</span>
       </div>
     </div>
   </section>
@@ -1315,6 +1341,7 @@
         <span>🗺️ まちなか回遊マップ（種別・エリア連動）</span>
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
           <span style="font-size:12px; font-weight:500;">ピンをタップで詳細カードへ</span>
+          <label class="base-toggle-label"><input type="checkbox" id="toggleBasePins" checked />会場・バスを常時表示</label>
           <button type="button" class="map-expand-btn active" id="expandMapBtn">🗗 標準サイズにする</button>
         </div>
       </div>
@@ -1334,8 +1361,7 @@
     <div class="cat-tabs" id="catTabs" role="tablist" aria-label="種別タブ">
       <button type="button" class="cat-tab-btn active" role="tab" data-cat="flower">🌸 花装飾 <span class="tab-count" id="tabCount-flower">0</span></button>
       <button type="button" class="cat-tab-btn" role="tab" data-cat="benefit">🎟️ チケット優待 <span class="tab-count" id="tabCount-benefit">0</span></button>
-      <button type="button" class="cat-tab-btn" role="tab" data-cat="bus">🚌 シャトルバス <span class="tab-count" id="tabCount-bus">0</span></button>
-      <button type="button" class="cat-tab-btn" role="tab" data-cat="satellite">🎪 サテライト <span class="tab-count" id="tabCount-satellite">0</span></button>
+      <button type="button" class="cat-tab-btn" role="tab" data-cat="base">🏛️ 会場・アクセス <span class="tab-count" id="tabCount-base">0</span></button>
       <button type="button" class="cat-tab-btn" role="tab" data-cat="all">すべて <span class="tab-count" id="tabCount-all">0</span></button>
     </div>
     <div class="list-header" id="listSection">
@@ -1406,8 +1432,7 @@
       <button type="button" class="dock-cat-btn" data-cat="all">すべて</button>
       <button type="button" class="dock-cat-btn active" data-cat="flower">🌸 花装飾</button>
       <button type="button" class="dock-cat-btn" data-cat="benefit">🎟️ チケット優待</button>
-      <button type="button" class="dock-cat-btn" data-cat="bus">🚌 シャトルバス</button>
-      <button type="button" class="dock-cat-btn" data-cat="satellite">🎪 サテライト</button>
+      <button type="button" class="dock-cat-btn" data-cat="base">🏛️ 会場・アクセス</button>
     </div>
     <div class="dock-actions">
       <button type="button" class="dock-filter-btn" id="openDrawerBtn">エリア</button>
@@ -1516,6 +1541,16 @@
         lat: 33.5718, lng: 130.3917, emoji: '🚌', label: 'シャトルバス乗り場'
       },
 
+      // 🏛️ メイン会場（福岡市植物園）
+      {
+        id: 'M-01', category: 'venue', no: '',
+        name: '福岡市植物園（メイン会場）', area: '薬院・浄水',
+        location_detail: '福岡市中央区小笹5丁目1-1',
+        description: 'Fukuoka Flower Show のメイン会場。国際ガーデンコンテストやステージ・展示などを開催します。',
+        hours: '開園時間・イベント時間は公式案内をご確認ください', status: 'published',
+        lat: 33.5715, lng: 130.3911, emoji: '🌿', label: 'メイン会場（福岡市植物園）'
+      },
+
       // 🎪 サテライト会場
       {
         id: 'V-01', category: 'satellite', no: '',
@@ -1530,9 +1565,13 @@
     const CAT_META = {
       flower: { label: '🌸 花装飾', short: '花装飾' },
       benefit: { label: '🎟️ チケット優待', short: 'チケット優待' },
+      venue: { label: '🌿 メイン会場', short: 'メイン会場' },
       bus: { label: '🚌 シャトルバス', short: 'シャトルバス乗り場' },
-      satellite: { label: '🎪 サテライト', short: 'サテライト会場' }
+      satellite: { label: '🎪 サテライト', short: 'サテライト会場' },
+      base: { label: '🏛️ 会場・アクセス', short: '会場・アクセス' }
     };
+    const BASE_CATS = new Set(['venue', 'satellite', 'bus']);
+    let showBaseOnMap = true;
 
     const MODEL_COURSES = {
       royal: {
@@ -1901,8 +1940,7 @@
         all: baseList.length,
         flower: baseList.filter(i => i.category === 'flower').length,
         benefit: baseList.filter(i => i.category === 'benefit').length,
-        bus: baseList.filter(i => i.category === 'bus').length,
-        satellite: baseList.filter(i => i.category === 'satellite').length
+        base: baseList.filter(i => BASE_CATS.has(i.category)).length
       };
       Object.entries(counts).forEach(([k, v]) => {
         const el = document.getElementById(`tabCount-${k}`);
@@ -1916,7 +1954,11 @@
         if (onlyFavorites && !favorites.has(item.id)) return false;
         if (visitFilterMode === 'unvisited' && visitedSet.has(item.id)) return false;
         if (visitFilterMode === 'visited' && !visitedSet.has(item.id)) return false;
-        if (selectedCat !== 'all' && item.category !== selectedCat) return false;
+        if (selectedCat === 'base') {
+          if (!BASE_CATS.has(item.category)) return false;
+        } else if (selectedCat !== 'all' && item.category !== selectedCat) {
+          return false;
+        }
         if (selectedArea !== 'すべて' && item.area !== selectedArea) return false;
         if (selectedStatus !== 'all' && item.category === 'flower' && item.status !== selectedStatus) return false;
         return true;
@@ -1975,8 +2017,19 @@
       const regionalItems = filtered.filter(isRegionalBenefit);
       const mainItems = filtered.filter(item => !isRegionalBenefit(item));
 
-      // 地図ピンは現在選択中のタブ（種別）に連動（市外優待は除外）
-      const mapItems = mainItems.filter(i => i.lat !== null && i.lng !== null);
+      // 地図ピンは現在選択中のタブに連動 ＋ ベース（植物園・サテライト・シャトルバス）は常時表示（チェックでON/OFF可）
+      const tabMapItems = mainItems.filter(i => i.lat !== null && i.lng !== null);
+      const baseMapItems = showBaseOnMap
+        ? SAMPLE_ITEMS.filter(i => BASE_CATS.has(i.category) && i.lat !== null && i.lng !== null)
+        : [];
+      const seenMapIds = new Set();
+      const mapItems = [];
+      [...tabMapItems, ...baseMapItems].forEach(it => {
+        if (!seenMapIds.has(it.id)) {
+          seenMapIds.add(it.id);
+          mapItems.push(it);
+        }
+      });
       document.getElementById('countPill').textContent =
         `表示 ${mainItems.length}件（地図ピン ${mapItems.length}件）`;
 
@@ -2128,6 +2181,9 @@
           pinHtml = isVisited ? '🌸' : '🎟️';
         } else if (item.category === 'bus') {
           pinHtml = isVisited ? '🌸' : '🚌';
+        } else if (item.category === 'venue') {
+          pinHtml = isVisited ? '🌸✓' : '🌿';
+          size = [36, 36];
         } else if (item.category === 'satellite') {
           pinHtml = isVisited ? '🌸✓' : '🎪';
           size = [34, 34];
@@ -2318,6 +2374,10 @@
         .replace(/'/g, '&#39;');
     }
 
+    document.getElementById('toggleBasePins').addEventListener('change', (e) => {
+      showBaseOnMap = !!e.target.checked;
+      render();
+    });
     document.getElementById('locateBtn').addEventListener('click', () => locateUser(true));
     document.getElementById('sortDistBtn').addEventListener('click', () => {
       if (!userPos) {
