@@ -430,6 +430,12 @@
       background: #F4EFEA;
       overflow: hidden;
     }
+    .media-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
     .sample-photo-art {
       width: 100%;
       height: 100%;
@@ -2255,7 +2261,11 @@ function initMap() {
               </div>
             </div>
             <div class="media-box">
-              <div class="sample-photo-art ${mediaClass}">
+              <div class="media-box">
+              ${item.image
+                ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="this.remove(); this.nextElementSibling.style.display='flex';" />`
+                : ''}
+              <div class="sample-photo-art ${mediaClass}" style="${item.image ? 'display:none;' : ''}">
                 <div class="sample-emoji">${escapeHtml(item.emoji)}</div>
                 <div class="sample-label">${escapeHtml(item.label)}</div>
                 ${isFlowerReady && item.open_note ? `<div class="sample-sub">${escapeHtml(item.open_note)}</div>` : ''}
@@ -2463,14 +2473,27 @@ function initMap() {
       });
     }
 
+   function resolveBenefitImage(row, id) {
+      const raw = String(row.image ?? row.images ?? '').trim();
+      if (raw) {
+        if (/^(https?:\/\/|\/|\.\/|\.\.\/)/.test(raw)) return raw;
+        return `./images/${raw}`;
+      }
+      if (id && /^B-\d+$/i.test(id)) {
+        return `./images/${id.toUpperCase()}.webp`;
+      }
+      return '';
+    }
+
     function csvRowToBenefitItem(row, index) {
       const rawLat = (row.lat ?? '').trim();
       const rawLng = (row.lng ?? '').trim();
       const latNum = (rawLat === '' || rawLat.toLowerCase() === 'null') ? null : Number(rawLat);
       const lngNum = (rawLng === '' || rawLng.toLowerCase() === 'null') ? null : Number(rawLng);
       const hasValidCoords = Number.isFinite(latNum) && Number.isFinite(lngNum);
+      const id = (row.id || `B-CSV-${index + 1}`).trim();
       return {
-        id: row.id || `B-CSV-${index + 1}`,
+        id,
         category: 'benefit',
         no: '',
         name: row.name || '優待施設',
@@ -2485,7 +2508,8 @@ function initMap() {
         lat: hasValidCoords ? latNum : null,
         lng: hasValidCoords ? lngNum : null,
         emoji: row.emoji || '🎟️',
-        label: row.label || 'チケット優待（CSV）'
+        label: row.label || 'チケット優待（CSV）',
+        image: resolveBenefitImage(row, id)
       };
     }
 
