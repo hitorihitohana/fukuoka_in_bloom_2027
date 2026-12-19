@@ -1371,7 +1371,7 @@
       </div>
     </div>
     <details class="accordion-section flower-accordion" id="flowerSection" open>
-      <summary>🌸 花装飾スポット <span class="accordion-count" id="flowerCount">0件</span><span class="accordion-arrow">⌄</span></summary>
+      <summary>🌸 まちなか花装飾 <span class="accordion-count" id="flowerCount">0件</span><span class="accordion-arrow">⌄</span></summary>
       <div class="accordion-content"><div id="spotContainer" class="spot-grid"></div></div>
     </details>
     <details class="accordion-section benefit-accordion" id="benefitSection">
@@ -1411,9 +1411,9 @@
   <!-- 画面下部フローティングバー（4種別ワンタップ切替） -->
   <nav class="floating-dock" aria-label="種別・エリアフローティングバー">
     <div class="dock-cats" id="dockCats" aria-label="セクション目次">
-      <button type="button" class="dock-cat-btn" data-cat="flower">🌸 花装飾 <span class="dock-state">開</span></button>
-      <button type="button" class="dock-cat-btn" data-cat="benefit">🎟️ 優待 <span class="dock-state">閉</span></button>
-      <button type="button" class="dock-cat-btn" data-cat="base">🏛️ 会場・アクセス <span class="dock-state">閉</span></button>
+      <button type="button" class="dock-cat-btn" data-cat="flower">🌸 まちなか花装飾 <span class="dock-state">開</span></button>
+      <button type="button" class="dock-cat-btn" data-cat="benefit">🎟️ チケット優待 <span class="dock-state">閉</span></button>
+      <button type="button" class="dock-cat-btn" data-cat="base">🏛️ PICK UP／アクセス <span class="dock-state">閉</span></button>
     </div>
     <div class="dock-actions">
       <button type="button" class="dock-filter-btn" id="openDrawerBtn">エリア</button>
@@ -2354,7 +2354,7 @@ function initMap() {
         selectCategory('flower');
         setTimeout(() => scrollToCard(hit.id), 100);
       } else {
-        alert(`No.${targetNo} の花装飾スポットは見つかりませんでした。`);
+        alert(`No.${targetNo} のまちなか花装飾スポットは見つかりませんでした。`);
       }
     });
 
