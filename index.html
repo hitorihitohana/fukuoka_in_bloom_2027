@@ -1494,7 +1494,7 @@
       },
       {
         id: 'F-03', category: 'flower', no: '03',
-        name: '舞鶴公園 入口ウェルカム花壇', area: '舞鶴公園・大濠',
+        name: '舞鶴公園 入口ウェルカム花壇', area: '舞鶴・大濠',
         location_detail: '舞鶴公園 裁判所側入口付近',
         description: '公園散策のスタート地点を彩る春の花々の寄せ植えエリア。',
         designer: '一人一花サポーターズ', contractor: '福岡市緑のまちづくり協会',
@@ -1503,7 +1503,7 @@
       },
       {
         id: 'F-06', category: 'flower', no: '06',
-        name: '浄水通り 〇〇カフェ店頭装飾', area: '薬院・浄水',
+        name: '浄水通り 〇〇カフェ店頭装飾', area: '浄水通り・薬院',
         location_detail: '浄水通り沿い 店舗入口テラス前',
         description: '植物園への行き帰りに楽しめる季節のハンギング＆店頭装飾を準備中です。',
         designer: '', contractor: '',
@@ -1514,7 +1514,7 @@
       // 🎟️ チケット優待（市内＝地図＋カード）
       {
         id: 'B-01', category: 'benefit', no: '',
-        name: '浄水通り ボタニカルカフェ 〇〇', area: '薬院・浄水',
+        name: '浄水通り ボタニカルカフェ 〇〇', area: '浄水通り・薬院',
         location_detail: '浄水通りバス停すぐ',
         benefit: 'チケット提示でドリンク100円OFF（テイクアウト可）',
         description: '植物園へのお出かけ前後にひと息つけるカフェ。季節の花にちなんだ限定メニューも提供。',
@@ -1533,7 +1533,7 @@
       // 🎟️ チケット優待（市外＝カードのみ・座標なし）
       {
         id: 'B-03', category: 'benefit', no: '',
-        name: '糸島 〇〇ガーデンショップ', area: '市外・周辺エリア',
+        name: '糸島 〇〇ガーデンショップ', area: '市外',
         location_detail: '福岡県糸島市（お車・電車での立ち寄りにおすすめ）',
         benefit: 'チケット提示で季節の花苗・鉢物を5%OFF',
         description: '※市外施設のため地図上のピン表示はありません。ドライブがてらの立ち寄りにどうぞ。',
@@ -1560,7 +1560,7 @@
       },
       {
         id: 'S-03', category: 'bus', no: '',
-        name: '福岡市植物園 シャトルバス乗り場', area: '薬院・浄水',
+        name: '福岡市植物園 シャトルバス乗り場', area: '浄水通り・薬院',
         location_detail: '福岡市植物園 正門前ロータリー付近',
         description: 'メイン会場（植物園）側の発着拠点。まちなか（天神・博多）への帰りの乗車場所です。',
         hours: '運行ダイヤは公式案内をご確認ください', status: 'published',
@@ -1570,7 +1570,7 @@
       // 🏛️ メイン会場（福岡市植物園）
       {
         id: 'M-01', category: 'venue', no: '',
-        name: '福岡市植物園（メイン会場）', area: '薬院・浄水',
+        name: '福岡市植物園（メイン会場）', area: '浄水通り・薬院',
         location_detail: '福岡市中央区小笹5丁目1-1',
         description: 'Fukuoka Flower Show のメイン会場。国際ガーデンコンテストやステージ・展示などを開催します。',
         hours: '開園時間・イベント時間は公式案内をご確認ください', status: 'published',
@@ -1908,10 +1908,23 @@
       render();
     }
 
+    const AREA_ORDER = ['すべて', '天神', '博多', '浄水通り・薬院', '舞鶴・大濠', '市内', '市外'];
+
+    function normalizeArea(raw) {
+      const s = String(raw || '').trim();
+      if (!s || s === 'すべて') return 'すべて';
+      if (s === '薬院・浄水' || s === '浄水' || s === '薬院' || s === '浄水通り・薬院') return '浄水通り・薬院';
+      if (s === '舞鶴公園・大濠' || s === '舞鶴・大濠' || s === '大濠' || s === '舞鶴公園') return '舞鶴・大濠';
+      if (s === '市外・周辺エリア' || s === '市外' || s === '周辺エリア') return '市外';
+      if (s === '市内' || s === '福岡市内') return '市内';
+      return s;
+    }
+
     function buildFilterUI() {
-      const allAreas = ['すべて', ...new Set(SAMPLE_ITEMS.map(s => s.area).filter(Boolean))];
-      // 地図上のエリア切替は「市外・周辺エリア」を除外してスッキリ表示
-      const mapAreas = allAreas.filter(a => a !== '市外・周辺エリア');
+      const extraAreas = [...new Set(SAMPLE_ITEMS.map(s => normalizeArea(s.area)).filter(a => a && !AREA_ORDER.includes(a)))];
+      const allAreas = [...AREA_ORDER, ...extraAreas];
+      // 地図上のエリア切替は「市外」を除外してスッキリ表示
+      const mapAreas = allAreas.filter(a => a !== '市外');
 
       const mapAreaContainer = document.getElementById('mapAreaPills');
       mapAreaContainer.innerHTML = mapAreas.map(a =>
@@ -1949,7 +1962,7 @@
 
     function isRegionalBenefit(item) {
       const hasCoords = item.lat !== null && item.lng !== null && !isNaN(item.lat) && !isNaN(item.lng);
-      return item.category === 'benefit' && (!hasCoords || item.area === '市外・周辺エリア');
+      return item.category === 'benefit' && (!hasCoords || normalizeArea(item.area) === '市外');
     }
 
     function updateTabCounts() {
@@ -1958,7 +1971,7 @@
         if (onlyFavorites && !favorites.has(item.id)) return false;
         if (visitFilterMode === 'unvisited' && visitedSet.has(item.id)) return false;
         if (visitFilterMode === 'visited' && !visitedSet.has(item.id)) return false;
-        if (selectedArea !== 'すべて' && item.area !== selectedArea) return false;
+        if (selectedArea !== 'すべて' && normalizeArea(item.area) !== selectedArea) return false;
         if (selectedStatus !== 'all' && item.category === 'flower' && item.status !== selectedStatus) return false;
         return true;
       });
@@ -1985,7 +1998,7 @@
         } else if (selectedCat !== 'all' && item.category !== selectedCat) {
           return false;
         }
-        if (selectedArea !== 'すべて' && item.area !== selectedArea) return false;
+        if (selectedArea !== 'すべて' && normalizeArea(item.area) !== selectedArea) return false;
         if (selectedStatus !== 'all' && item.category === 'flower' && item.status !== selectedStatus) return false;
         return true;
       });
@@ -2513,7 +2526,7 @@
         category: 'benefit',
         no: '',
         name: row.name || '優待施設',
-        area: row.area || '天神',
+        area: normalizeArea(row.area || '天神'),
         location_detail: row.location_detail || '',
         benefit: row.benefit || '',
         description: row.description || '',
@@ -2549,6 +2562,7 @@
       }
     }
 
+    SAMPLE_ITEMS.forEach(item => { item.area = normalizeArea(item.area); });
     initMap();
     buildFilterUI();
     render();
