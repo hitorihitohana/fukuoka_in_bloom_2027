@@ -1892,8 +1892,14 @@
       return item.category === 'benefit' && (!hasCoords || normalizeArea(item.area) === '市外');
     }
 
+    // 優待施設は published のみ公開。draft・空欄・その他は非表示。
+    function isPublicItem(item) {
+      return item.category !== 'benefit' || String(item.status || '').trim().toLowerCase() === 'published';
+    }
+
     function updateTabCounts() {
       const baseList = SAMPLE_ITEMS.filter(item => {
+        if (!isPublicItem(item)) return false;
         if (onlyAvailableToday && !isAvailableToday(item)) return false;
         if (onlyFavorites && !favorites.has(item.id)) return false;
         if (visitFilterMode === 'unvisited' && visitedSet.has(item.id)) return false;
@@ -1916,6 +1922,7 @@
 
     function getFilteredItems() {
       let list = SAMPLE_ITEMS.filter(item => {
+        if (!isPublicItem(item)) return false;
         if (onlyAvailableToday && !isAvailableToday(item)) return false;
         if (onlyFavorites && !favorites.has(item.id)) return false;
         if (visitFilterMode === 'unvisited' && visitedSet.has(item.id)) return false;
@@ -1989,7 +1996,7 @@
       // 地図ピンは現在選択中のタブに連動 ＋ ベース（植物園・サテライト・シャトルバス）は常時表示（チェックでON/OFF可）
       const tabMapItems = [...mainItems, ...accessItems].filter(i => i.lat !== null && i.lng !== null);
       const baseMapItems = showBaseOnMap
-        ? SAMPLE_ITEMS.filter(i => BASE_CATS.has(i.category) && i.lat !== null && i.lng !== null)
+        ? SAMPLE_ITEMS.filter(i => isPublicItem(i) && BASE_CATS.has(i.category) && i.lat !== null && i.lng !== null)
         : [];
       const seenMapIds = new Set();
       const mapItems = [];
@@ -2477,7 +2484,7 @@
         period_start: row.period_start || '',
         period_end: row.period_end || '',
         hours: row.hours || '',
-        status: row.status || 'published',
+        status: String(row.status || '').trim().toLowerCase(),
         lat: hasValidCoords ? latNum : null,
         lng: hasValidCoords ? lngNum : null,
         emoji: row.emoji || '🎟️',
@@ -2490,7 +2497,7 @@
         const res = await fetch(BENEFITS_CSV_URL, { cache: 'no-store' });
         if (!res.ok) return;
         const text = await res.text();
-        const parsed = parseCsvText(text).map(csvRowToBenefitItem).filter(item => item.name);
+        const parsed = parseCsvText(text).map(csvRowToBenefitItem).filter(item => item.name && isPublicItem(item));
         if (parsed.length === 0) return;
 
         const nonBenefits = SAMPLE_ITEMS.filter(item => item.category !== 'benefit');
