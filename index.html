@@ -1313,9 +1313,9 @@
         <button type="button" class="course-pill" data-course="cafe">☕ 浄水・カフェ優待コース（約60分）</button>
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <span class="course-legend-line"><span class="dot" style="background:var(--pink-accent)"></span>花装飾</span>
-        <span class="course-legend-line"><span class="dot" style="background:var(--green-main)"></span>優待</span>
-        <span class="course-legend-line"><span class="dot" style="background:#2E7D32"></span>会場</span>
+        <span class="course-legend-line"><span class="dot" style="background:var(--pink-accent)"></span>まちなか花装飾</span>
+        <span class="course-legend-line"><span class="dot" style="background:var(--green-main)"></span>チケット優待施設</span>
+        <span class="course-legend-line"><span class="dot" style="background:#2E7D32"></span>PICK UP／アクセス</span>
         <span class="course-legend-line"><span class="dot" style="background:var(--purple-accent)"></span>サテライト</span>
         <span class="course-legend-line"><span class="dot" style="background:var(--navy-accent)"></span>バス</span>
         <span class="course-legend-line"><span class="legend-dash-green"></span>推奨コース</span>
@@ -1383,8 +1383,8 @@
       </section></div>
     </details>
     <details class="accordion-section access-accordion" id="accessSection">
-      <summary>🏛️ 会場・アクセス情報 <span class="accordion-count" id="busCountPill">0件</span><span class="accordion-arrow">⌄</span></summary>
-      <div class="accordion-content"><p class="regional-note" style="margin-bottom:12px;">メイン会場・サテライト会場・シャトルバス乗り場をまとめてご案内します。</p><div id="busContainer" class="spot-grid"></div></div>
+      <summary>🏛️ PICK UP／アクセス <span class="accordion-count" id="busCountPill">0件</span><span class="accordion-arrow">⌄</span></summary>
+      <div class="accordion-content"><p class="regional-note" style="margin-bottom:12px;">春の取組み・イベントのPICK UP／アクセス情報をまとめてご案内します。</p><div id="busContainer" class="spot-grid"></div></div>
     </details>
   </main>
 
@@ -1544,12 +1544,12 @@
     ];
 
     const CAT_META = {
-      flower: { label: '🌸 花装飾', short: '花装飾' },
-      benefit: { label: '🎟️ チケット優待', short: 'チケット優待' },
+      flower: { label: '🌸 まちなか花装飾', short: 'まちなか花装飾' },
+      benefit: { label: '🎟️ チケット優待施設', short: 'チケット優待施設' },
       venue: { label: '🌿 メイン会場', short: 'メイン会場' },
       bus: { label: '🚌 シャトルバス', short: 'シャトルバス乗り場' },
       satellite: { label: '🎪 サテライト', short: 'サテライト会場' },
-      base: { label: '🏛️ 会場・アクセス', short: '会場・アクセス' }
+      base: { label: '🏛️ PICK UP／アクセス', short: 'PICK UP／アクセス' }
     };
     const BASE_CATS = new Set(['venue', 'satellite', 'bus']);
     let showBaseOnMap = true;
