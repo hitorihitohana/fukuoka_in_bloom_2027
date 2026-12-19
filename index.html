@@ -500,24 +500,10 @@
     }
     .credit-box strong { color: var(--text-main); }
 
-    .card-footer {
-      margin-top: auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 6px;
-      border-top: 1px dashed var(--border-light);
-      font-size: 11.5px;
-      color: var(--text-sub);
-    }
-    .card-footer-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
+    .card-footer { margin-top:auto; display:flex; flex-direction:column; align-items:stretch; gap:10px; padding-top:10px; border-top:1px dashed var(--border-light); font-size:11.5px; color:var(--text-sub); min-width:0; }
+    .card-footer-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; width:100%; min-width:0; }
+    .card-footer-actions > * { min-width:0; width:100%; justify-content:center; text-align:center; font-size:10px; padding:7px 2px; white-space:nowrap; line-height:1.35; }
+    .card-footer-actions .no-map-note { display:flex; align-items:center; }
     .map-btn {
       background: none;
       border: 1px solid var(--green-main);
@@ -1114,13 +1100,8 @@
       color: #fff;
       border-color: #C78A00;
     }
-    .card-schedule {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      font-size: 11px;
-      color: var(--text-sub);
-    }
+    .card-schedule { display:flex; flex-direction:row; align-items:center; flex-wrap:nowrap; gap:12px; width:100%; min-width:0; overflow-x:auto; scrollbar-width:thin; font-size:11px; color:var(--text-sub); }
+    .card-schedule > span { flex:0 0 auto; white-space:nowrap; }
     .period-active-tag {
       color: #2E7D32;
       font-weight: 700;
@@ -1523,14 +1504,14 @@
         lat: 33.5718, lng: 130.3917, emoji: '🚌', label: 'シャトルバス乗り場'
       },
 
-      // 🏛️ メイン会場（福岡市植物園）
+      // 🏛️ Fukuoka Flower Show 2027（メイン会場／福岡市植物園）
       {
         id: 'M-01', category: 'venue', no: '',
-        name: '福岡市植物園（メイン会場）', area: '浄水通り・薬院',
+        name: 'Fukuoka Flower Show 2027（メイン会場／福岡市植物園）', area: '浄水通り・薬院',
         location_detail: '福岡市中央区小笹5丁目1-1',
-        description: 'Fukuoka Flower Show のメイン会場。国際ガーデンコンテストやステージ・展示などを開催します。',
-        hours: '開園時間・イベント時間は公式案内をご確認ください', status: 'published',
-        lat: 33.5715, lng: 130.3911, emoji: '🌿', label: 'メイン会場（福岡市植物園）'
+        description: 'Fukuoka Flower Show のメイン会場。国際水準のガーデンコンテストなどをお楽しみください',
+        period_start: '2027-4-3', period_end: '2027-04-7', hours: '10:00〜18:00　4/3のみ21:00まで', status: 'published',
+        lat: 33.569897455556834, lng: 130.392269605623, emoji: '💐', label: 'Fukuoka Flower Show 2027（メイン会場／福岡市植物園）'
       },
 
       // 🎪 サテライト会場
@@ -2244,10 +2225,10 @@
               ${item.description ? `<p class="spot-desc">${escapeHtml(item.description)}</p>` : ''}
               ${creditHtml}
               <div class="card-footer">
-                <span class="card-schedule">
+                <div class="card-schedule">
                   ${formatPeriodText(item) ? `<span>📅 ${escapeHtml(formatPeriodText(item))} ${isAvailableToday(item) ? '<span class="period-active-tag">（今日OK）</span>' : '<span class="period-inactive-tag">（期間外）</span>'}</span>` : ''}
                   ${item.hours ? `<span>🕒 ${escapeHtml(item.hours)}</span>` : ''}
-                </span>
+                </div>
                 <div class="card-footer-actions">
                   <button type="button" class="visited-btn ${visitedSet.has(item.id) ? 'active' : ''}" onclick="toggleVisited('${escapeHtml(item.id)}')">${visitedSet.has(item.id) ? '✓ 訪問済み' : '＋ 訪問済みにする'}</button>
                   ${hasCoords
