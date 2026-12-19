@@ -90,20 +90,17 @@
       align-items: center;
       gap: 10px;
     }
-    .brand-badge {
-      background: var(--ffs-magenta);
-      color: #fff;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-weight: 800;
-      font-size: 12.5px;
-      padding: 5px 13px;
-      border-radius: 999px;
-      letter-spacing: 0.06em;
+    .brand-logo {
+      display: block;
+      height: 36px;
+      width: auto;
+      max-width: 100%;
+      object-fit: contain;
     }
-    .brand-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text-main);
+    @media (max-width: 640px) {
+      .brand-logo {
+        height: 28px;
+      }
     }
 
     .no-search {
@@ -1289,9 +1286,8 @@
 
   <header>
     <div class="header-inner">
-      <div class="brand">
-        <span class="brand-badge">Fukuoka in Bloom</span>
-        <span class="brand-title">WEBマップ</span>
+<div class="brand">
+        <img src="./images/header_logo.png" alt="Fukuoka in Bloom まちも、ひとも、オシャレに！" class="brand-logo" />
       </div>
       <form class="no-search" id="noSearchForm">
         <label for="noInput">マップNo.</label>
