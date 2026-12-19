@@ -1,0 +1,4 @@
+﻿id,order,category,title,subtitle,period,place,description,image,link_url,link_label,map_url,featured
+1,1,MAIN EVENT,Fukuoka Flower Show 2027,メイン会場（福岡市植物園）,2027年3月開催予定,福岡市植物園,世界レベルのガーデンコンテストや、花とみどりに包まれる特別な体験を楽しめるメイン会場です。,,https://www.city.fukuoka.lg.jp/,公式サイトへ,https://maps.google.com/?q=福岡市植物園,1
+2,2,SATELLITE,サテライト会場（天神・博多エリア）,まちなか連動スポット,2027年3月開催予定,天神・博多周辺,メイン会場と連動して、都心部でも花装飾やフォトスポット、関連イベントを展開します。,,https://www.city.fukuoka.lg.jp/,詳細を見る,https://maps.google.com/?q=福岡市役所,0
+3,3,EVENT,連携イベント・ワークショップ,花とみどりの体験プログラム,2027年春予定,市内各所,市民参加型の花植え体験やワークショップなど、気軽に楽しめるイベントを順次掲載します。,,,,,0
