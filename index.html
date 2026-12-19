@@ -252,15 +252,15 @@
       height: 410px;
       z-index: 1;
     }
-    /* 地図スタイル切替用CSSフィルター（クッキリ補正） */
+    /* 地図スタイル切替用CSSフィルター（花ピン・ルートが映えるシンプル補正） */
     #map.style-minimal .leaflet-tile-pane {
-      filter: saturate(0.75) contrast(1.02) brightness(1.02);
+      filter: saturate(0.25) contrast(0.88) brightness(1.06);
     }
     #map.style-warm .leaflet-tile-pane {
-      filter: saturate(0.32) sepia(0.18) contrast(0.94) brightness(1.04);
+      filter: grayscale(0.45) contrast(0.85) brightness(1.08);
     }
     #map.style-pastel .leaflet-tile-pane {
-      filter: saturate(0.55) brightness(1.06) contrast(0.92);
+      filter: saturate(0.65) contrast(0.98) brightness(1.02);
     }
     .map-style-switcher {
       position: absolute;
@@ -1375,9 +1375,9 @@
         <div class="map-floating-areas" id="mapAreaPills" aria-label="地図上のエリア切替"></div>
         <div id="map" class="style-minimal"></div>
         <div class="map-style-switcher" aria-label="地図デザイン切替">
-          <button type="button" class="style-btn active" data-style="minimal">国土地理院 淡色</button>
-          <button type="button" class="style-btn" data-style="warm">Esri街路図</button>
-          <button type="button" class="style-btn" data-style="pastel">CARTOライト</button>
+          <button type="button" class="style-btn active" data-style="minimal">シンプル（CARTO）</button>
+          <button type="button" class="style-btn" data-style="warm">モノクロ薄色</button>
+          <button type="button" class="style-btn" data-style="pastel">国土地理院 淡色</button>
         </div>
         <button type="button" class="map-locate-btn" id="locateBtn" title="現在地を表示して近い順に並べ替えます">📍 現在地</button>
       </div>
@@ -1841,22 +1841,25 @@
       map = L.map('map').setView([33.5865, 130.402], 13);
       // 国土地理院 淡色地図をメインに、他の暫定地図とも切り替えられる構成
       const tileLayers = {
-        minimal: L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
-          attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener noreferrer">地理院タイル（淡色地図）</a>',
-          maxZoom: 18
-        }),
-        warm: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-          attribution: 'Tiles &copy; Esri',
-          maxZoom: 19
-        }),
-        pastel: L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        minimal: L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
           subdomains: 'abcd',
           attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
           maxZoom: 19
+        }),
+        warm: L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', {
+          subdomains: 'abcd',
+          attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+          maxZoom: 19
+        }),
+        pastel: L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
+          attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener noreferrer">地理院タイル（淡色地図）</a>',
+          maxZoom: 18
         })
       };
-      const refOverlay = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 16
+      const labelsOverlay = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png', {
+        subdomains: 'abcd',
+        maxZoom: 19,
+        pane: 'overlayPane'
       });
 
       let currentBaseLayer = tileLayers.minimal.addTo(map);
@@ -1874,10 +1877,10 @@
           if (currentBaseLayer) map.removeLayer(currentBaseLayer);
           currentBaseLayer = tileLayers[styleKey].addTo(map);
 
-          if (styleKey === 'pastel') {
-            if (!map.hasLayer(refOverlay)) refOverlay.addTo(map);
+          if (styleKey === 'warm') {
+            if (!map.hasLayer(labelsOverlay)) labelsOverlay.addTo(map);
           } else {
-            if (map.hasLayer(refOverlay)) map.removeLayer(refOverlay);
+            if (map.hasLayer(labelsOverlay)) map.removeLayer(labelsOverlay);
           }
         });
       });
