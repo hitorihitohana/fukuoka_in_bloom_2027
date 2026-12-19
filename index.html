@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head>
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Fukuoka in Bloom | まちなか花装飾・優待・回遊マップ (v3)</title>
@@ -1839,14 +1839,14 @@
 
     function initMap() {
       map = L.map('map').setView([33.5865, 130.402], 13);
-      // 国土地理院 淡色地図をメインに、他の暫定地図とも切り替えられる構成
+      // CARTO LightをAPIキー付きで初期表示。国土地理院への切替も維持
       const tileLayers = {
-        minimal: L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        minimal: L.tileLayer('https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=cb1_5siw_1_db1bc1f2781809b12f065d7a', {
           subdomains: 'abcd',
           attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
           maxZoom: 19
         }),
-        warm: L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', {
+        warm: L.tileLayer('https://basemaps.cartocdn.com/rastertiles/light_nolabels/{z}/{x}/{y}.png?key=cb1_5siw_1_db1bc1f2781809b12f065d7a', {
           subdomains: 'abcd',
           attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
           maxZoom: 19
@@ -1856,7 +1856,7 @@
           maxZoom: 18
         })
       };
-      const labelsOverlay = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png', {
+      const labelsOverlay = L.tileLayer('https://basemaps.cartocdn.com/rastertiles/light_only_labels/{z}/{x}/{y}.png?key=cb1_5siw_1_db1bc1f2781809b12f065d7a', {
         subdomains: 'abcd',
         maxZoom: 19,
         pane: 'overlayPane'
