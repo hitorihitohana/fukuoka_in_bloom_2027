@@ -252,16 +252,7 @@
       height: 410px;
       z-index: 1;
     }
-    /* 地図スタイル切替用CSSフィルター（花ピン・ルートが映えるシンプル補正） */
-    #map.style-minimal .leaflet-tile-pane {
-      filter: saturate(0.25) contrast(0.88) brightness(1.06);
-    }
-    #map.style-warm .leaflet-tile-pane {
-      filter: grayscale(0.45) contrast(0.85) brightness(1.08);
-    }
-    #map.style-pastel .leaflet-tile-pane {
-      filter: saturate(0.65) contrast(0.98) brightness(1.02);
-    }
+    /* 背景地図は配信元の色をそのまま表示（色補正なし） */
     .map-style-switcher {
       position: absolute;
       bottom: 12px;
