@@ -1,4 +1,4 @@
-﻿id,order,category,title,subtitle,period,place,description,image,link_url,link_label,map_url,featured
-1,1,MAIN EVENT,Fukuoka Flower Show 2027,メイン会場（福岡市植物園）,2027年3月開催予定,福岡市植物園,世界レベルのガーデンコンテストや、花とみどりに包まれる特別な体験を楽しめるメイン会場です。,,https://www.city.fukuoka.lg.jp/,公式サイトへ,https://maps.google.com/?q=福岡市植物園,1
-2,2,SATELLITE,サテライト会場（天神・博多エリア）,まちなか連動スポット,2027年3月開催予定,天神・博多周辺,メイン会場と連動して、都心部でも花装飾やフォトスポット、関連イベントを展開します。,,https://www.city.fukuoka.lg.jp/,詳細を見る,https://maps.google.com/?q=福岡市役所,0
-3,3,EVENT,連携イベント・ワークショップ,花とみどりの体験プログラム,2027年春予定,市内各所,市民参加型の花植え体験やワークショップなど、気軽に楽しめるイベントを順次掲載します。,,,,,0
+﻿id,category,name,area,location_detail,description,period_start,period_end,hours,status,lat,lng,emoji,label,image
+M-01,venue,Fukuoka Flower Show 2027（メイン会場）,浄水通り・薬院,福岡市植物園／福岡市中央区小笹5丁目1-1,Fukuoka Flower Show のメイン会場。国際水準のガーデンコンテストなどをお楽しみください,2027-04-03,2027-04-07,10:00〜18:00 4/3のみ21:00まで,published,33.569897455556834,130.392269605623,💐,Fukuoka Flower Show 2027（メイン会場／福岡市植物園）,
+V-01,satellite,市役所西側ふれあい広場（サテライト会場）,天神,福岡市中央区天神1丁目8-1,まちなか展開の中心となるサテライト会場。ウェルカム花装飾やステージ・キッチンカー等を実施します。,,,イベント時間は公式案内をご確認ください,published,33.58997152707565,130.4010949598962,🎪,サテライト会場,
+P-01,pickup,連携イベント・ワークショップ（サンプル）,市内,市内各所,Fukuoka Flower Show やサテライト会場にぶら下がる関連イベント情報を pickup.csv に追加していくだけで増やせます。,2027-04-01,2027-04-07,各イベントに準ずる,published,,,✨,PICK UP イベント,
