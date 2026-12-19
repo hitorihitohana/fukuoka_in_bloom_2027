@@ -253,36 +253,6 @@
       z-index: 1;
     }
     /* 背景地図は配信元の色をそのまま表示（色補正なし） */
-    .map-style-switcher {
-      position: absolute;
-      bottom: 12px;
-      left: 12px;
-      z-index: 500;
-      display: flex;
-      gap: 4px;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(6px);
-      padding: 4px;
-      border-radius: 999px;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
-      border: 1px solid rgba(0, 0, 0, 0.08);
-    }
-    .style-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-sub);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.15s ease;
-    }
-    .style-btn.active {
-      background: var(--text-main);
-      color: #fff;
-    }
     @media (max-width: 767px) {
       #map { height: 320px; }
     }
@@ -1364,12 +1334,7 @@
       </div>
       <div class="map-wrapper">
         <div class="map-floating-areas" id="mapAreaPills" aria-label="地図上のエリア切替"></div>
-        <div id="map" class="style-minimal"></div>
-        <div class="map-style-switcher" aria-label="地図デザイン切替">
-          <button type="button" class="style-btn active" data-style="minimal">Voyager（地名なし）</button>
-          <button type="button" class="style-btn" data-style="warm">モノクロ薄色</button>
-          <button type="button" class="style-btn" data-style="pastel">国土地理院 淡色</button>
-        </div>
+        <div id="map"></div>
         <button type="button" class="map-locate-btn" id="locateBtn" title="現在地を表示して近い順に並べ替えます">📍 現在地</button>
       </div>
     </section>
@@ -1830,51 +1795,11 @@
 
     function initMap() {
       map = L.map('map').setView([33.5865, 130.402], 13);
-      // CARTO LightをAPIキー付きで初期表示。国土地理院への切替も維持
-      const tileLayers = {
-        minimal: L.tileLayer('https://basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}.png?key=cb1_5siw_1_db1bc1f2781809b12f065d7a', {
-          subdomains: 'abcd',
-          attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-          maxZoom: 19
-        }),
-        warm: L.tileLayer('https://basemaps.cartocdn.com/rastertiles/light_nolabels/{z}/{x}/{y}.png?key=cb1_5siw_1_db1bc1f2781809b12f065d7a', {
-          subdomains: 'abcd',
-          attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-          maxZoom: 19
-        }),
-        pastel: L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
-          attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener noreferrer">地理院タイル（淡色地図）</a>',
-          maxZoom: 18
-        })
-      };
-      const labelsOverlay = L.tileLayer('https://basemaps.cartocdn.com/rastertiles/light_only_labels/{z}/{x}/{y}.png?key=cb1_5siw_1_db1bc1f2781809b12f065d7a', {
-        subdomains: 'abcd',
-        maxZoom: 19,
-        pane: 'overlayPane'
-      });
-
-      let currentBaseLayer = tileLayers.minimal.addTo(map);
-
-      // スタイル切替ボタンの挙動
-      document.querySelectorAll('.map-style-switcher .style-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const styleKey = btn.dataset.style;
-          document.querySelectorAll('.map-style-switcher .style-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-
-          const mapEl = document.getElementById('map');
-          mapEl.className = 'style-' + styleKey;
-
-          if (currentBaseLayer) map.removeLayer(currentBaseLayer);
-          currentBaseLayer = tileLayers[styleKey].addTo(map);
-
-          if (styleKey === 'warm') {
-            if (!map.hasLayer(labelsOverlay)) labelsOverlay.addTo(map);
-          } else {
-            if (map.hasLayer(labelsOverlay)) map.removeLayer(labelsOverlay);
-          }
-        });
-      });
+      // CARTO Voyager 標準カラーを固定表示（地図デザイン切替なし）
+      L.tileLayer('https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_5siw_1_db1bc1f2781809b12f065d7a', {
+        attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+        maxZoom: 19
+      }).addTo(map);
       courseLayerGroup = L.layerGroup().addTo(map);
       trailLayerGroup = L.layerGroup().addTo(map);
       markerLayerGroup = L.layerGroup().addTo(map);
