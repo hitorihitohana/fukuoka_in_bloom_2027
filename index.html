@@ -300,9 +300,28 @@
       justify-content: center;
       box-shadow: 0 3px 8px rgba(0,0,0,0.28);
     }
+    .custom-pin svg.pin-ticket-svg {
+      width: 17px;
+      height: 17px;
+      display: block;
+      flex-shrink: 0;
+    }
+    svg.ticket-icon-inline {
+      width: 1.15em;
+      height: 1.15em;
+      display: inline-block;
+      vertical-align: -0.2em;
+      flex-shrink: 0;
+      margin-right: 2px;
+    }
     .pin-flower { background: var(--pink-accent); }
     .pin-flower.ready { background: #8D8D8D; }
-    .pin-benefit { background: var(--green-main); font-size: 13px; }
+    .pin-benefit {
+      background: linear-gradient(135deg, #F5B800 0%, #D99600 100%);
+      color: #2B2100;
+      font-size: 13px;
+      border-color: #FFFFFF;
+    }
     .pin-bus { background: var(--navy-accent); font-size: 13px; }
     .pin-satellite { background: var(--purple-accent); font-size: 13px; }
 
@@ -372,7 +391,7 @@
       box-shadow: var(--shadow-md);
     }
     /* Category-specific top border accent */
-    .spot-card.cat-benefit { border-top: 4px solid var(--green-main); }
+    .spot-card.cat-benefit { border-top: 4px solid var(--gold-accent); }
     .spot-card.cat-bus { border-top: 4px solid var(--navy-accent); }
     .spot-card.cat-satellite { border-top: 4px solid var(--purple-accent); }
     .spot-card.cat-flower { border-top: 4px solid var(--pink-accent); }
@@ -396,7 +415,10 @@
     }
     .cat-badge.flower { background: var(--pink-accent); }
     .cat-badge.flower.ready { background: #8D8D8D; }
-    .cat-badge.benefit { background: var(--green-main); }
+    .cat-badge.benefit {
+      background: linear-gradient(135deg, #F5B800 0%, #C78A00 100%);
+      color: #2B2100;
+    }
     .cat-badge.bus { background: var(--navy-accent); }
     .cat-badge.satellite { background: var(--purple-accent); }
     .cat-badge.venue { background: #2E5B4E; color: #FFFFFF; }
@@ -602,7 +624,8 @@
     }
     .dock-cat-btn.active[data-cat="all"] { background: var(--text-main); color: #fff; border-color: var(--text-main); }
     .dock-cat-btn.active[data-cat="flower"] { background: var(--pink-accent); color: #fff; border-color: var(--pink-accent); }
-    .dock-cat-btn.active[data-cat="benefit"] { background: var(--green-main); color: #fff; border-color: var(--green-main); }
+    .dock-cat-btn[data-cat="benefit"] { border-color:#F0D98D; }
+    .dock-cat-btn.active[data-cat="benefit"] { background: var(--gold-accent); color: #2B2100; border-color: var(--gold-accent); }
     .dock-cat-btn.active[data-cat="bus"] { background: var(--navy-accent); color: #fff; border-color: var(--navy-accent); }
     .dock-cat-btn.active[data-cat="satellite"] { background: var(--purple-accent); color: #fff; border-color: var(--purple-accent); }
 
@@ -1276,7 +1299,8 @@
     .accordion-section > summary::-webkit-details-marker { display:none; }
     .pickup-accordion > summary { color:var(--purple-accent); background:var(--purple-soft); }
     .flower-accordion > summary { color:var(--ffs-magenta-dark); background:#FFF1F6; }
-    .benefit-accordion > summary { color:var(--green-dark); background:#EFF6EA; }
+    .benefit-accordion > summary { color:#6B4B00; background:var(--gold-soft); border-bottom:1px solid #F0D98D; }
+    .benefit-accordion .accordion-count { color:#6B4B00; border:1px solid #F0D98D; }
     .access-accordion > summary { color:#1E4E79; background:#EAF2FA; }
     .cat-badge.pickup { background: var(--ffs-magenta); color: #FFFFFF; }
     .spot-card.cat-pickup { border-top: 4px solid var(--ffs-magenta); }
@@ -1319,7 +1343,7 @@
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <span class="course-legend-line"><span class="dot" style="background:var(--pink-accent)"></span>まちなか花装飾</span>
-        <span class="course-legend-line"><span class="dot" style="background:var(--green-main)"></span>チケット優待施設</span>
+        <span class="course-legend-line"><span class="dot" style="background:var(--gold-accent)"></span>チケット優待施設</span>
         <span class="course-legend-line"><span class="dot" style="background:#2E7D32"></span>PICK UP（メイン会場）</span>
         <span class="course-legend-line"><span class="dot" style="background:var(--purple-accent)"></span>サテライト</span>
         <span class="course-legend-line"><span class="dot" style="background:var(--navy-accent)"></span>バス</span>
@@ -1384,7 +1408,7 @@
       <div class="accordion-content"><div id="spotContainer" class="spot-grid"></div></div>
     </details>
     <details class="accordion-section benefit-accordion" id="benefitSection">
-      <summary>🎟️ チケット優待施設 <span class="accordion-count" id="benefitCount">0件</span><span class="accordion-arrow">⌄</span></summary>
+      <summary><svg class="ticket-icon-inline" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h13A2.5 2.5 0 0 1 21 8.5V10a2 2 0 0 0 0 4v1.5A2.5 2.5 0 0 1 18.5 18h-13A2.5 2.5 0 0 1 3 15.5V14a2 2 0 0 0 0-4V8.5Z" fill="#FFFDF5" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 8.5v7" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2 2" stroke-linecap="round"/><circle cx="15.5" cy="12" r="1.4" fill="currentColor"/></svg> チケット優待施設 <span class="accordion-count" id="benefitCount">0件</span><span class="accordion-arrow">⌄</span></summary>
       <div class="accordion-content"><div id="benefitContainer" class="spot-grid"></div>
       <section class="regional-section" id="regionalSection" style="display:none;" aria-label="市外・周辺エリアの優待">
         <div class="regional-header"><div><h3>🚗 市外・周辺エリア</h3><p class="regional-note">市外の優待施設をまとめています。</p></div><span class="count-pill" id="regionalCountPill">0件</span></div>
@@ -1422,7 +1446,7 @@
     <div class="dock-cats" id="dockCats" aria-label="セクション目次">
       <button type="button" class="dock-cat-btn" data-cat="pickup">✨ PICK UP <span class="dock-state">開</span></button>
       <button type="button" class="dock-cat-btn" data-cat="flower">🌸 まちなか花装飾 <span class="dock-state">開</span></button>
-      <button type="button" class="dock-cat-btn" data-cat="benefit">🎟️ チケット優待 <span class="dock-state">閉</span></button>
+      <button type="button" class="dock-cat-btn" data-cat="benefit"><svg class="ticket-icon-inline" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h13A2.5 2.5 0 0 1 21 8.5V10a2 2 0 0 0 0 4v1.5A2.5 2.5 0 0 1 18.5 18h-13A2.5 2.5 0 0 1 3 15.5V14a2 2 0 0 0 0-4V8.5Z" fill="#FFFDF5" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 8.5v7" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2 2" stroke-linecap="round"/><circle cx="15.5" cy="12" r="1.4" fill="currentColor"/></svg> チケット優待 <span class="dock-state">閉</span></button>
       <button type="button" class="dock-cat-btn" data-cat="access">🚌 アクセス <span class="dock-state">閉</span></button>
     </div>
     <div class="dock-actions">
@@ -1555,7 +1579,7 @@
 
     const CAT_META = {
       flower: { label: '🌸 まちなか花装飾', short: 'まちなか花装飾' },
-      benefit: { label: '🎟️ チケット優待施設', short: 'チケット優待施設' },
+      benefit: { label: 'チケット優待施設', short: 'チケット優待施設' },
       venue: { label: '🌿 メイン会場', short: 'メイン会場' },
       bus: { label: '🚌 シャトルバス', short: 'シャトルバス乗り場' },
       satellite: { label: '🎪 サテライト', short: 'サテライト会場' },
@@ -2171,6 +2195,14 @@ function initMap() {
       });
     }
 
+    function getTicketSvg(strokeColor = '#2B2100', fillColor = '#FFFDF5') {
+      return `<svg class="pin-ticket-svg" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h13A2.5 2.5 0 0 1 21 8.5V10a2 2 0 0 0 0 4v1.5A2.5 2.5 0 0 1 18.5 18h-13A2.5 2.5 0 0 1 3 15.5V14a2 2 0 0 0 0-4V8.5Z" fill="${fillColor}" stroke="${strokeColor}" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M10 8.5v7" stroke="${strokeColor}" stroke-width="1.8" stroke-dasharray="2 2" stroke-linecap="round"/>
+        <circle cx="15.5" cy="12" r="1.4" fill="${strokeColor}"/>
+      </svg>`;
+    }
+
     function renderMarkers(items) {
       markerLayerGroup.clearLayers();
       markersById = {};
@@ -2194,7 +2226,8 @@ function initMap() {
           if (!isVisited && item.status !== 'published') pinClass += ' ready';
           if (isVisited) size = [34, 34];
         } else if (item.category === 'benefit') {
-          pinHtml = isVisited ? '🌸' : '🎟️';
+          pinHtml = isVisited ? '🌸✓' : getTicketSvg('#2B2100', '#FFFDF5');
+          if (isVisited) size = [34, 34];
         } else if (item.category === 'bus') {
           pinHtml = isVisited ? '🌸' : '🚌';
         } else if (item.category === 'venue') {
@@ -2230,7 +2263,7 @@ function initMap() {
         const popupHtml = `
           <div style="font-family:'Noto Sans JP',sans-serif; min-width:190px;">
             <div style="font-weight:800; font-size:11.5px; color:#555;">
-              ${escapeHtml(CAT_META[item.category].label)}${item.no ? ' No.' + escapeHtml(item.no) : ''}｜${escapeHtml(item.area)}
+              ${item.category === 'benefit' ? getTicketSvg('#6B4B00', '#FFFDF5').replace('pin-ticket-svg', 'ticket-icon-inline') : ''}${escapeHtml(CAT_META[item.category].label)}${item.no ? ' No.' + escapeHtml(item.no) : ''}｜${escapeHtml(item.area)}
             </div>
             <div style="font-weight:800; font-size:14px; margin:2px 0 4px;">${escapeHtml(item.name)}</div>
             ${item.benefit ? `<div style="font-size:11.5px; background:#FFF8E1; border-radius:6px; padding:4px 6px; margin-bottom:5px; color:#6B4B00;">🎁 ${escapeHtml(item.benefit)}</div>` : ''}
@@ -2260,7 +2293,9 @@ function initMap() {
 
         const badgeText = item.category === 'flower'
           ? `🌸 No.${escapeHtml(item.no)}`
-          : escapeHtml(CAT_META[item.category].label);
+          : (item.category === 'benefit'
+              ? `${getTicketSvg('#2B2100', '#FFFDF5').replace('pin-ticket-svg', 'ticket-icon-inline')}${escapeHtml(CAT_META[item.category].label)}`
+              : escapeHtml(CAT_META[item.category].label));
 
         const mediaClass = isFlowerReady ? 'ready' : item.category;
         const locClass = item.category === 'bus' ? 'spot-location bus-loc'
@@ -2534,7 +2569,7 @@ function initMap() {
         status: String(row.status || '').trim().toLowerCase(),
         lat: hasValidCoords ? latNum : null,
         lng: hasValidCoords ? lngNum : null,
-        emoji: row.emoji || '🎟️',
+        emoji: row.emoji || '🎫',
         label: row.label || 'チケット優待（CSV）',
         image: resolveBenefitImage(row, id)
       };
