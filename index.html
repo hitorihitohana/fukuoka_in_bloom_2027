@@ -1266,6 +1266,22 @@
       border-top: none;
       background: var(--ffs-magenta-dark);
     }
+
+    /* 独立開閉式セクション */
+    .accordion-section { background:#fff; border:1px solid var(--border-light); border-radius:14px; margin:18px 0; box-shadow:var(--shadow-sm); overflow:hidden; scroll-margin-top:85px; }
+    .accordion-section > summary { display:flex; align-items:center; gap:10px; cursor:pointer; list-style:none; padding:17px 18px; font-size:16px; font-weight:800; }
+    .accordion-section > summary::-webkit-details-marker { display:none; }
+    .flower-accordion > summary { color:var(--ffs-magenta-dark); background:#FFF1F6; }
+    .benefit-accordion > summary { color:var(--green-dark); background:#EFF6EA; }
+    .access-accordion > summary { color:#1E4E79; background:#EAF2FA; }
+    .accordion-count { margin-left:auto; font-size:12px; background:#fff; padding:3px 10px; border-radius:999px; white-space:nowrap; }
+    .accordion-arrow { font-size:22px; line-height:1; transition:transform .2s; }
+    .accordion-section[open] .accordion-arrow { transform:rotate(180deg); }
+    .accordion-content { padding:16px; }
+    .accordion-content .regional-section { margin-top:22px; }
+    .dock-state { font-size:10px; opacity:.8; margin-left:3px; }
+    .dock-cat-btn.is-open { border-color:var(--green-main); background:#EEF4EA; }
+    @media(max-width:640px) { .accordion-section > summary { font-size:14px; padding:14px 12px; } .accordion-content { padding:10px; } }
   </style>
 </head>
 <body>
@@ -1324,12 +1340,6 @@
     </section>
 
     <!-- Spot List -->
-    <div class="cat-tabs" id="catTabs" role="tablist" aria-label="種別タブ">
-      <button type="button" class="cat-tab-btn active" role="tab" data-cat="flower">🌸 花装飾 <span class="tab-count" id="tabCount-flower">0</span></button>
-      <button type="button" class="cat-tab-btn" role="tab" data-cat="benefit">🎟️ チケット優待 <span class="tab-count" id="tabCount-benefit">0</span></button>
-      <button type="button" class="cat-tab-btn" role="tab" data-cat="base">🏛️ 会場・アクセス <span class="tab-count" id="tabCount-base">0</span></button>
-      <button type="button" class="cat-tab-btn" role="tab" data-cat="all">すべて <span class="tab-count" id="tabCount-all">0</span></button>
-    </div>
     <div class="list-header" id="listSection">
       <h2>
         <span>スポット・施設一覧</span>
@@ -1359,21 +1369,22 @@
         <button type="button" class="trail-reset-btn" id="resetVisitBtn" title="訪問記録と咲いた花をリセット">記録リセット</button>
       </div>
     </div>
-    <div id="spotContainer" class="spot-grid"></div>
-    <section class="regional-section bus-section" id="busSection" style="display:none;" aria-label="会場・アクセス情報">
-      <div class="regional-header"><div><h3>🏛️ 会場・アクセス情報</h3><p class="regional-note">メイン会場・サテライト会場・シャトルバス乗り場をまとめてご案内します。地図上のピンも利用できます。</p></div><span class="count-pill" id="busCountPill">0件</span></div>
-      <div id="busContainer" class="spot-grid"></div>
-    </section>
-    <section class="regional-section" id="regionalSection" style="display:none;" aria-label="市外・周辺エリアの優待">
-      <div class="regional-header">
-        <div>
-          <h3>🚗 市外・周辺エリア</h3>
-          <p class="regional-note">地図ピン対象外の施設をまとめています。ドライブや電車での立ち寄りにご活用ください。</p>
-        </div>
-        <span class="count-pill" id="regionalCountPill">0件</span>
-      </div>
-      <div id="regionalContainer" class="spot-grid"></div>
-    </section>
+    <details class="accordion-section flower-accordion" id="flowerSection" open>
+      <summary>🌸 花装飾スポット <span class="accordion-count" id="flowerCount">0件</span><span class="accordion-arrow">⌄</span></summary>
+      <div class="accordion-content"><div id="spotContainer" class="spot-grid"></div></div>
+    </details>
+    <details class="accordion-section benefit-accordion" id="benefitSection">
+      <summary>🎟️ チケット優待施設 <span class="accordion-count" id="benefitCount">0件</span><span class="accordion-arrow">⌄</span></summary>
+      <div class="accordion-content"><div id="benefitContainer" class="spot-grid"></div>
+      <section class="regional-section" id="regionalSection" style="display:none;" aria-label="市外・周辺エリアの優待">
+        <div class="regional-header"><div><h3>🚗 市外・周辺エリア</h3><p class="regional-note">市外の優待施設をまとめています。</p></div><span class="count-pill" id="regionalCountPill">0件</span></div>
+        <div id="regionalContainer" class="spot-grid"></div>
+      </section></div>
+    </details>
+    <details class="accordion-section access-accordion" id="accessSection">
+      <summary>🏛️ 会場・アクセス情報 <span class="accordion-count" id="busCountPill">0件</span><span class="accordion-arrow">⌄</span></summary>
+      <div class="accordion-content"><p class="regional-note" style="margin-bottom:12px;">メイン会場・サテライト会場・シャトルバス乗り場をまとめてご案内します。</p><div id="busContainer" class="spot-grid"></div></div>
+    </details>
   </main>
 
   <!-- エリア絞り込みドロワー -->
@@ -1398,11 +1409,10 @@
 
   <!-- 画面下部フローティングバー（4種別ワンタップ切替） -->
   <nav class="floating-dock" aria-label="種別・エリアフローティングバー">
-    <div class="dock-cats" id="dockCats">
-      <button type="button" class="dock-cat-btn" data-cat="all">すべて</button>
-      <button type="button" class="dock-cat-btn active" data-cat="flower">🌸 花装飾</button>
-      <button type="button" class="dock-cat-btn" data-cat="benefit">🎟️ チケット優待</button>
-      <button type="button" class="dock-cat-btn" data-cat="base">🏛️ 会場・アクセス</button>
+    <div class="dock-cats" id="dockCats" aria-label="セクション目次">
+      <button type="button" class="dock-cat-btn" data-cat="flower">🌸 花装飾 <span class="dock-state">開</span></button>
+      <button type="button" class="dock-cat-btn" data-cat="benefit">🎟️ 優待 <span class="dock-state">閉</span></button>
+      <button type="button" class="dock-cat-btn" data-cat="base">🏛️ 会場・アクセス <span class="dock-state">閉</span></button>
     </div>
     <div class="dock-actions">
       <button type="button" class="dock-filter-btn" id="openDrawerBtn">エリア</button>
@@ -1560,7 +1570,7 @@
     let selectedCourse = 'none';
     let courseLayerGroup;
 
-    let selectedCat = 'flower';
+    let selectedCat = 'all';
     let selectedArea = 'すべて';
     let selectedStatus = 'all';
     let sortByDistance = false;
@@ -1793,17 +1803,27 @@
       markerLayerGroup = L.layerGroup().addTo(map);
     }
 
-    function selectCategory(cat) {
-      selectedCat = cat;
-      document.querySelectorAll('#catTabs .cat-tab-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.cat === selectedCat);
-      });
+    const ACCORDION_IDS = { flower:'flowerSection', benefit:'benefitSection', base:'accessSection' };
+    function updateAccordionDock() {
       document.querySelectorAll('#dockCats .dock-cat-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.cat === selectedCat);
+        const section = document.getElementById(ACCORDION_IDS[btn.dataset.cat]);
+        if (!section) return;
+        btn.classList.toggle('is-open', section.open);
+        const label = btn.querySelector('.dock-state');
+        if (label) label.textContent = section.open ? '開' : '閉';
       });
-      render();
     }
-
+    function jumpToAccordion(cat) {
+      const section = document.getElementById(ACCORDION_IDS[cat]);
+      if (!section) return;
+      section.open = true;
+      updateAccordionDock();
+      section.scrollIntoView({ behavior:'smooth', block:'start' });
+    }
+    function selectCategory(cat) { jumpToAccordion(cat); }
+    Object.values(ACCORDION_IDS).forEach(id => {
+      document.getElementById(id).addEventListener('toggle', updateAccordionDock);
+    });
     function selectArea(area) {
       selectedArea = area;
       document.querySelectorAll('#mapAreaPills .map-area-pill').forEach(btn => {
@@ -1850,10 +1870,10 @@
       });
 
       document.querySelectorAll('#catTabs .cat-tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => selectCategory(btn.dataset.cat));
+        btn.addEventListener('click', () => jumpToAccordion(btn.dataset.cat));
       });
       document.querySelectorAll('#dockCats .dock-cat-btn').forEach(btn => {
-        btn.addEventListener('click', () => selectCategory(btn.dataset.cat));
+        btn.addEventListener('click', () => jumpToAccordion(btn.dataset.cat));
       });
 
       document.querySelectorAll('#drawerStatusChips .drawer-chip').forEach(btn => {
@@ -1962,7 +1982,9 @@
       const filtered = getFilteredItems();
       const regionalItems = filtered.filter(isRegionalBenefit);
       const accessItems = filtered.filter(item => BASE_CATS.has(item.category));
-      const mainItems = filtered.filter(item => !isRegionalBenefit(item) && !BASE_CATS.has(item.category));
+      const flowerItems = filtered.filter(item => item.category === 'flower');
+      const benefitItems = filtered.filter(item => item.category === 'benefit' && !isRegionalBenefit(item));
+      const mainItems = [...flowerItems, ...benefitItems];
 
       // 地図ピンは現在選択中のタブに連動 ＋ ベース（植物園・サテライト・シャトルバス）は常時表示（チェックでON/OFF可）
       const tabMapItems = [...mainItems, ...accessItems].filter(i => i.lat !== null && i.lng !== null);
@@ -1983,15 +2005,19 @@
       updateFilterStatusIndicators();
       updateVisitProgress();
       renderMarkers(mapItems);
-      renderCards(mainItems);
+      renderCards(flowerItems);
+      document.getElementById('benefitContainer').innerHTML = benefitItems.map(buildCardHtml).join('');
+      document.getElementById('flowerCount').textContent = `${flowerItems.length}件`;
+      document.getElementById('benefitCount').textContent = `${benefitItems.length + regionalItems.length}件`;
       renderBusSection(accessItems);
       renderRegionalSection(regionalItems);
+      updateAccordionDock();
     }
 
     function renderBusSection(items) {
-      const sec = document.getElementById('busSection');
+      const sec = document.getElementById('accessSection');
       const container = document.getElementById('busContainer');
-      sec.style.display = items.length ? 'block' : 'none';
+      // 開閉状態は利用者が決めるため変更しない
       document.getElementById('busCountPill').textContent = `${items.length}件`;
       container.innerHTML = items.map(buildCardHtml).join('');
     }
@@ -2001,7 +2027,7 @@
       const pill = document.getElementById('regionalCountPill');
       if (!sec || !container) return;
 
-      const showSection = (selectedCat === 'benefit' || selectedCat === 'all') && items.length > 0;
+      const showSection = items.length > 0;
       sec.style.display = showSection ? 'block' : 'none';
       if (pill) pill.textContent = `${items.length}件`;
       if (!showSection) {
@@ -2284,6 +2310,8 @@
       const card = document.getElementById(`card-${id}`);
       if (!card) return;
       document.querySelectorAll('.spot-card').forEach(c => c.classList.remove('highlight'));
+      const parent = card.closest('.accordion-section');
+      if (parent) { parent.open = true; updateAccordionDock(); }
       card.scrollIntoView({ behavior: 'smooth', block: 'center' });
       card.classList.add('highlight');
       setTimeout(() => card.classList.remove('highlight'), 2600);
