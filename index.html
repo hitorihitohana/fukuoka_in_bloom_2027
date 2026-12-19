@@ -1274,9 +1274,14 @@
     .accordion-section { background:#fff; border:1px solid var(--border-light); border-radius:14px; margin:18px 0; box-shadow:var(--shadow-sm); overflow:hidden; scroll-margin-top:85px; }
     .accordion-section > summary { display:flex; align-items:center; gap:10px; cursor:pointer; list-style:none; padding:17px 18px; font-size:16px; font-weight:800; }
     .accordion-section > summary::-webkit-details-marker { display:none; }
+    .pickup-accordion > summary { color:var(--purple-accent); background:var(--purple-soft); }
     .flower-accordion > summary { color:var(--ffs-magenta-dark); background:#FFF1F6; }
     .benefit-accordion > summary { color:var(--green-dark); background:#EFF6EA; }
     .access-accordion > summary { color:#1E4E79; background:#EAF2FA; }
+    .cat-badge.pickup { background: var(--ffs-magenta); color: #FFFFFF; }
+    .spot-card.cat-pickup { border-top: 4px solid var(--ffs-magenta); }
+    .pin-pickup { background: var(--ffs-magenta); font-size: 13px; }
+    .sample-photo-art.pickup { background: linear-gradient(135deg, #FBE9F1 0%, #F3ECF9 100%); color: var(--ffs-magenta-dark); }
     .accordion-count { margin-left:auto; font-size:12px; background:#fff; padding:3px 10px; border-radius:999px; white-space:nowrap; }
     .accordion-arrow { font-size:22px; line-height:1; transition:transform .2s; }
     .accordion-section[open] .accordion-arrow { transform:rotate(180deg); }
@@ -1315,7 +1320,7 @@
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <span class="course-legend-line"><span class="dot" style="background:var(--pink-accent)"></span>まちなか花装飾</span>
         <span class="course-legend-line"><span class="dot" style="background:var(--green-main)"></span>チケット優待施設</span>
-        <span class="course-legend-line"><span class="dot" style="background:#2E7D32"></span>PICK UP／アクセス</span>
+        <span class="course-legend-line"><span class="dot" style="background:#2E7D32"></span>PICK UP（メイン会場）</span>
         <span class="course-legend-line"><span class="dot" style="background:var(--purple-accent)"></span>サテライト</span>
         <span class="course-legend-line"><span class="dot" style="background:var(--navy-accent)"></span>バス</span>
         <span class="course-legend-line"><span class="legend-dash-green"></span>推奨コース</span>
@@ -1370,6 +1375,10 @@
         <button type="button" class="trail-reset-btn" id="resetVisitBtn" title="訪問記録と咲いた花をリセット">記録リセット</button>
       </div>
     </div>
+    <details class="accordion-section pickup-accordion" id="pickupSection" open>
+      <summary>✨ PICK UP <span class="accordion-count" id="pickupCount">0件</span><span class="accordion-arrow">⌄</span></summary>
+      <div class="accordion-content"><p class="regional-note" style="margin-bottom:12px;">Fukuoka Flower Show・サテライト会場・関連イベント情報（./pickup.csv から読み込みます）。</p><div id="pickupContainer" class="spot-grid"></div></div>
+    </details>
     <details class="accordion-section flower-accordion" id="flowerSection" open>
       <summary>🌸 まちなか花装飾 <span class="accordion-count" id="flowerCount">0件</span><span class="accordion-arrow">⌄</span></summary>
       <div class="accordion-content"><div id="spotContainer" class="spot-grid"></div></div>
@@ -1383,8 +1392,8 @@
       </section></div>
     </details>
     <details class="accordion-section access-accordion" id="accessSection">
-      <summary>🏛️ PICK UP／アクセス <span class="accordion-count" id="busCountPill">0件</span><span class="accordion-arrow">⌄</span></summary>
-      <div class="accordion-content"><p class="regional-note" style="margin-bottom:12px;">春の取組み・イベントのPICK UP／アクセス情報をまとめてご案内します。</p><div id="busContainer" class="spot-grid"></div></div>
+      <summary>🚌 アクセス <span class="accordion-count" id="busCountPill">0件</span><span class="accordion-arrow">⌄</span></summary>
+      <div class="accordion-content"><p class="regional-note" style="margin-bottom:12px;">シャトルバス乗り場や会場へのアクセス情報をご案内します。</p><div id="busContainer" class="spot-grid"></div></div>
     </details>
   </main>
 
@@ -1411,9 +1420,10 @@
   <!-- 画面下部フローティングバー（4種別ワンタップ切替） -->
   <nav class="floating-dock" aria-label="種別・エリアフローティングバー">
     <div class="dock-cats" id="dockCats" aria-label="セクション目次">
+      <button type="button" class="dock-cat-btn" data-cat="pickup">✨ PICK UP <span class="dock-state">開</span></button>
       <button type="button" class="dock-cat-btn" data-cat="flower">🌸 まちなか花装飾 <span class="dock-state">開</span></button>
       <button type="button" class="dock-cat-btn" data-cat="benefit">🎟️ チケット優待 <span class="dock-state">閉</span></button>
-      <button type="button" class="dock-cat-btn" data-cat="base">🏛️ PICK UP／アクセス <span class="dock-state">閉</span></button>
+      <button type="button" class="dock-cat-btn" data-cat="access">🚌 アクセス <span class="dock-state">閉</span></button>
     </div>
     <div class="dock-actions">
       <button type="button" class="dock-filter-btn" id="openDrawerBtn">エリア</button>
@@ -1549,9 +1559,13 @@
       venue: { label: '🌿 メイン会場', short: 'メイン会場' },
       bus: { label: '🚌 シャトルバス', short: 'シャトルバス乗り場' },
       satellite: { label: '🎪 サテライト', short: 'サテライト会場' },
+      pickup: { label: '✨ PICK UP', short: 'PICK UP' },
+      access: { label: '🚌 アクセス', short: 'アクセス' },
       base: { label: '🏛️ PICK UP／アクセス', short: 'PICK UP／アクセス' }
     };
-    const BASE_CATS = new Set(['venue', 'satellite', 'bus']);
+    const PICKUP_CATS = new Set(['venue', 'satellite', 'pickup']);
+    const ACCESS_CATS = new Set(['bus']);
+    const BASE_CATS = new Set(['venue', 'satellite', 'bus', 'pickup']);
     let showBaseOnMap = true;
 
     const MODEL_COURSES = {
@@ -1803,7 +1817,7 @@ function initMap() {
       markerLayerGroup = L.layerGroup().addTo(map);
     }
 
-    const ACCORDION_IDS = { flower:'flowerSection', benefit:'benefitSection', base:'accessSection' };
+    const ACCORDION_IDS = { pickup:'pickupSection', flower:'flowerSection', benefit:'benefitSection', access:'accessSection', base:'accessSection' };
     function updateAccordionDock() {
       document.querySelectorAll('#dockCats .dock-cat-btn').forEach(btn => {
         const section = document.getElementById(ACCORDION_IDS[btn.dataset.cat]);
@@ -1988,13 +2002,14 @@ function initMap() {
       updateTabCounts();
       const filtered = getFilteredItems();
       const regionalItems = filtered.filter(isRegionalBenefit);
-      const accessItems = filtered.filter(item => BASE_CATS.has(item.category));
+      const pickupItems = filtered.filter(item => PICKUP_CATS.has(item.category));
+      const accessItems = filtered.filter(item => ACCESS_CATS.has(item.category));
       const flowerItems = filtered.filter(item => item.category === 'flower');
       const benefitItems = filtered.filter(item => item.category === 'benefit' && !isRegionalBenefit(item));
       const mainItems = [...flowerItems, ...benefitItems];
 
-      // 地図ピンは現在選択中のタブに連動 ＋ ベース（植物園・サテライト・シャトルバス）は常時表示（チェックでON/OFF可）
-      const tabMapItems = [...mainItems, ...accessItems].filter(i => i.lat !== null && i.lng !== null);
+      // 地図ピンは現在選択中のタブに連動 ＋ ベース（植物園・サテライト・シャトルバス・PICK UP）は常時表示（チェックでON/OFF可）
+      const tabMapItems = [...mainItems, ...pickupItems, ...accessItems].filter(i => i.lat !== null && i.lng !== null);
       const baseMapItems = showBaseOnMap
         ? SAMPLE_ITEMS.filter(i => isPublicItem(i) && BASE_CATS.has(i.category) && i.lat !== null && i.lng !== null)
         : [];
@@ -2007,11 +2022,12 @@ function initMap() {
         }
       });
       document.getElementById('countPill').textContent =
-        `表示 ${mainItems.length + accessItems.length}件（地図ピン ${mapItems.length}件）`;
+        `表示 ${mainItems.length + pickupItems.length + accessItems.length}件（地図ピン ${mapItems.length}件）`;
 
       updateFilterStatusIndicators();
       updateVisitProgress();
       renderMarkers(mapItems);
+      renderPickupSection(pickupItems);
       renderCards(flowerItems);
       document.getElementById('benefitContainer').innerHTML = benefitItems.map(buildCardHtml).join('');
       document.getElementById('flowerCount').textContent = `${flowerItems.length}件`;
@@ -2019,6 +2035,18 @@ function initMap() {
       renderBusSection(accessItems);
       renderRegionalSection(regionalItems);
       updateAccordionDock();
+    }
+
+    function renderPickupSection(items) {
+      const container = document.getElementById('pickupContainer');
+      const countEl = document.getElementById('pickupCount');
+      if (countEl) countEl.textContent = `${items.length}件`;
+      if (!container) return;
+      if (items.length === 0) {
+        container.innerHTML = '<div class="state-msg">条件に一致する PICK UP 情報がありません。</div>';
+        return;
+      }
+      container.innerHTML = items.map(buildCardHtml).join('');
     }
 
     function renderBusSection(items) {
@@ -2282,7 +2310,7 @@ function initMap() {
                   ${item.hours ? `<span>🕒 ${escapeHtml(item.hours)}</span>` : ''}
                 </div>
                 <div class="card-footer-actions">
-                  <button type="button" class="visited-btn ${visitedSet.has(item.id) ? 'active' : ''}" onclick="toggleVisited('${escapeHtml(item.id)}')">${visitedSet.has(item.id) ? '✓ 訪問済み' : '＋ 訪問済みにする'}</button>
+                  <button type="button" class="visited-btn ${visitedSet.has(item.id) ? 'active' : ''}" onclick="toggleVisited('${escapeHtml(item.id)}')">${visitedSet.has(item.id) ? '✓ 訪問済み' : '＋ 訪問済'}</button>
                   ${hasCoords
                     ? `<button class="map-btn" onclick="focusOnMap('${escapeHtml(item.id)}')">地図で見る</button>`
                     : `<span class="no-map-note">市外エリア</span>`}
@@ -2533,11 +2561,77 @@ function initMap() {
       }
     }
 
+
+    // ============================================================
+    // PICK UP CSV（./pickup.csv）自動読み込み・差し替え
+    // ============================================================
+    const PICKUP_CSV_URL = './pickup.csv';
+
+    function resolvePickupImage(row, id) {
+      const raw = String(row.image ?? row.images ?? '').trim();
+      if (raw) {
+        if (/^(https?:\/\/|\/|\.\/|\.\.\/)/.test(raw)) return raw;
+        return `./images/${raw}`;
+      }
+      return '';
+    }
+
+    function csvRowToPickupItem(row, index) {
+      const rawLat = (row.lat ?? '').trim();
+      const rawLng = (row.lng ?? '').trim();
+      const latNum = (rawLat === '' || rawLat.toLowerCase() === 'null') ? null : Number(rawLat);
+      const lngNum = (rawLng === '' || rawLng.toLowerCase() === 'null') ? null : Number(rawLng);
+      const hasValidCoords = Number.isFinite(latNum) && Number.isFinite(lngNum);
+      const rawCat = String(row.category || 'pickup').trim().toLowerCase();
+      const cat = PICKUP_CATS.has(rawCat) ? rawCat : 'pickup';
+      const id = (row.id || `P-CSV-${index + 1}`).trim();
+      return {
+        id,
+        category: cat,
+        no: '',
+        name: row.name || 'PICK UP',
+        area: normalizeArea(row.area || '市内'),
+        location_detail: row.location_detail || '',
+        description: row.description || '',
+        period_start: row.period_start || '',
+        period_end: row.period_end || '',
+        hours: row.hours || '',
+        status: String(row.status || 'published').trim().toLowerCase(),
+        lat: hasValidCoords ? latNum : null,
+        lng: hasValidCoords ? lngNum : null,
+        emoji: row.emoji || (cat === 'venue' ? '💐' : (cat === 'satellite' ? '🎪' : '✨')),
+        label: row.label || 'PICK UP',
+        image: resolvePickupImage(row, id)
+      };
+    }
+
+    async function loadPickupFromCsv() {
+      try {
+        const res = await fetch(PICKUP_CSV_URL, { cache: 'no-store' });
+        if (!res.ok) return;
+        const text = await res.text();
+        const parsed = parseCsvText(text).map(csvRowToPickupItem).filter(item => item.name);
+        if (parsed.length === 0) return;
+
+        const nonPickups = SAMPLE_ITEMS.filter(item => !PICKUP_CATS.has(item.category));
+        SAMPLE_ITEMS.length = 0;
+        SAMPLE_ITEMS.push(...nonPickups, ...parsed);
+
+        visitedOrder = loadVisited();
+        visitedSet = new Set(visitedOrder);
+        buildFilterUI();
+        render();
+      } catch (e) {
+        // file:// 直開きやオフライン時は組み込みサンプルデータを維持
+      }
+    }
+
     SAMPLE_ITEMS.forEach(item => { item.area = normalizeArea(item.area); });
     initMap();
     buildFilterUI();
     render();
     loadBenefitsFromCsv();
+    loadPickupFromCsv();
   </script>
 </body>
 </html>
