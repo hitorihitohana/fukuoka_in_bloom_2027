@@ -402,6 +402,7 @@
     .cat-badge.benefit { background: var(--green-main); }
     .cat-badge.bus { background: var(--navy-accent); }
     .cat-badge.satellite { background: var(--purple-accent); }
+    .cat-badge.venue { background: #2E5B4E; color: #FFFFFF; }
 
     .tag-group {
       display: flex;
@@ -1165,6 +1166,8 @@
       padding: 18px 20px;
       box-shadow: var(--shadow-sm);
     }
+    .bus-section { border-color:#D4E2EE; border-left-color:var(--navy-accent); }
+    .bus-section .regional-header h3 { color:var(--navy-accent); }
     .regional-header {
       display: flex;
       align-items: center;
@@ -1357,10 +1360,14 @@
       </div>
     </div>
     <div id="spotContainer" class="spot-grid"></div>
+    <section class="regional-section bus-section" id="busSection" style="display:none;" aria-label="会場・アクセス情報">
+      <div class="regional-header"><div><h3>🏛️ 会場・アクセス情報</h3><p class="regional-note">メイン会場・サテライト会場・シャトルバス乗り場をまとめてご案内します。地図上のピンも利用できます。</p></div><span class="count-pill" id="busCountPill">0件</span></div>
+      <div id="busContainer" class="spot-grid"></div>
+    </section>
     <section class="regional-section" id="regionalSection" style="display:none;" aria-label="市外・周辺エリアの優待">
       <div class="regional-header">
         <div>
-          <h3>🚗 市外・周辺エリアの優待（別枠表示）</h3>
+          <h3>🚗 市外・周辺エリア</h3>
           <p class="regional-note">地図ピン対象外の施設をまとめています。ドライブや電車での立ち寄りにご活用ください。</p>
         </div>
         <span class="count-pill" id="regionalCountPill">0件</span>
@@ -1954,10 +1961,11 @@
       updateTabCounts();
       const filtered = getFilteredItems();
       const regionalItems = filtered.filter(isRegionalBenefit);
-      const mainItems = filtered.filter(item => !isRegionalBenefit(item));
+      const accessItems = filtered.filter(item => BASE_CATS.has(item.category));
+      const mainItems = filtered.filter(item => !isRegionalBenefit(item) && !BASE_CATS.has(item.category));
 
       // 地図ピンは現在選択中のタブに連動 ＋ ベース（植物園・サテライト・シャトルバス）は常時表示（チェックでON/OFF可）
-      const tabMapItems = mainItems.filter(i => i.lat !== null && i.lng !== null);
+      const tabMapItems = [...mainItems, ...accessItems].filter(i => i.lat !== null && i.lng !== null);
       const baseMapItems = showBaseOnMap
         ? SAMPLE_ITEMS.filter(i => BASE_CATS.has(i.category) && i.lat !== null && i.lng !== null)
         : [];
@@ -1970,15 +1978,23 @@
         }
       });
       document.getElementById('countPill').textContent =
-        `表示 ${mainItems.length}件（地図ピン ${mapItems.length}件）`;
+        `表示 ${mainItems.length + accessItems.length}件（地図ピン ${mapItems.length}件）`;
 
       updateFilterStatusIndicators();
       updateVisitProgress();
       renderMarkers(mapItems);
       renderCards(mainItems);
+      renderBusSection(accessItems);
       renderRegionalSection(regionalItems);
     }
 
+    function renderBusSection(items) {
+      const sec = document.getElementById('busSection');
+      const container = document.getElementById('busContainer');
+      sec.style.display = items.length ? 'block' : 'none';
+      document.getElementById('busCountPill').textContent = `${items.length}件`;
+      container.innerHTML = items.map(buildCardHtml).join('');
+    }
     function renderRegionalSection(items) {
       const sec = document.getElementById('regionalSection');
       const container = document.getElementById('regionalContainer');
@@ -2245,7 +2261,7 @@
     function renderCards(items) {
       const container = document.getElementById('spotContainer');
       if (items.length === 0) {
-        const msg = selectedCat === 'benefit'
+        const msg = selectedCat === 'base' ? '会場・アクセス情報は下の専用枠に表示しています。' : selectedCat === 'benefit'
           ? 'この条件に一致する市内の優待施設はありません（市外・周辺エリアがある場合は下に別枠表示されます）。'
           : '条件に一致するスポットがありません。タブや下のフローティングバーから条件を変更してください。';
         container.innerHTML = `<div class="state-msg">${msg}</div>`;
