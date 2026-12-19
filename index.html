@@ -1790,10 +1790,10 @@
       );
     }
 
-    function initMap() {
+function initMap() {
       map = L.map('map').setView([33.5865, 130.402], 13);
-      // CARTO Voyager 標準カラーを固定表示（地図デザイン切替なし）
-      L.tileLayer('https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_5siw_1_db1bc1f2781809b12f065d7a', {
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        subdomains: 'abcd',
         attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
         maxZoom: 19
       }).addTo(map);
@@ -2363,10 +2363,13 @@
         .replace(/'/g, '&#39;');
     }
 
-    document.getElementById('toggleBasePins').addEventListener('change', (e) => {
-      showBaseOnMap = !!e.target.checked;
-      render();
-    });
+   const toggleBasePinsEl = document.getElementById('toggleBasePins');
+    if (toggleBasePinsEl) {
+      toggleBasePinsEl.addEventListener('change', (e) => {
+        showBaseOnMap = !!e.target.checked;
+        render();
+      });
+    }
     document.getElementById('locateBtn').addEventListener('click', () => locateUser(true));
     document.getElementById('sortDistBtn').addEventListener('click', () => {
       if (!userPos) {
