@@ -2289,7 +2289,7 @@ map.on('zoomend', () => {
   zoom <= 13 ? 10.0 :
   zoom <= 14 ? 4.0 :
   zoom <= 15 ? 3.0 :
-  2.0;
+  1.5;
 
       const visibleIds = new Set((visibleItems || []).map(i => i.id));
       const bloomPoints = visitedOrder
@@ -2303,8 +2303,9 @@ map.on('zoomend', () => {
       const flowersPerSpot =
   zoom <= 12 ? 0 :
   zoom <= 13 ? 4 :
-  zoom <= 14 ? 10 :
-  zoom <= 15 ? 12 :
+  zoom <= 14 ? 8 :
+  zoom <= 15 ? 10 :
+  zoom <= 17 ? 10 :
   Math.min(50, 30 + Math.floor(totalVisited * 2));
 
       bloomPoints.forEach((pt, pIdx) => {
