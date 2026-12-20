@@ -326,7 +326,7 @@
     .pin-bus { background: var(--navy-accent); font-size: 13px; }
     .pin-satellite { background: var(--purple-accent); font-size: 13px; }
 
-    /* PICK UP KVバナーピン（2倍=72px / 3倍=96px） */
+    /* PICK UP 特出し KVバナーピン（広域オフセット／ズームで実座標／タップ時前面化） */
     .kv-banner-marker {
       background: transparent !important;
       border: none !important;
@@ -334,24 +334,33 @@
       pointer-events: auto !important;
     }
     .kv-banner-card {
-      width: 72px;
-      height: 72px;
-      border-radius: 18px;
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
       border: 3px solid #FFFFFF;
       overflow: hidden;
       background: #FFFFFF;
       box-shadow: 0 8px 20px rgba(140, 29, 78, 0.28), 0 0 0 2px var(--ffs-magenta);
       cursor: pointer;
       position: relative;
-      transition: transform 0.2s ease, width 0.2s ease, height 0.2s ease;
+      transition: transform 0.2s ease, width 0.2s ease, height 0.2s ease, box-shadow 0.2s ease;
     }
-    .kv-banner-card.scale-3x {
-      width: 96px;
-      height: 96px;
-      border-radius: 22px;
+    .kv-banner-card.scale-lg {
+      width: 86px;
+      height: 86px;
+      border-radius: 20px;
     }
-    .kv-banner-card:hover { transform: translateY(-2px) scale(1.04); }
-    .kv-banner-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .kv-banner-card:hover,
+    .kv-banner-card.is-front {
+      transform: translateY(-2px) scale(1.06);
+      box-shadow: 0 12px 26px rgba(140, 29, 78, 0.42), 0 0 0 3px var(--ffs-magenta);
+    }
+    .kv-banner-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
     .kv-banner-tag {
       position: absolute;
       left: 0;
@@ -364,6 +373,9 @@
       text-align: center;
       padding: 2px 4px;
       line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* Section Header */
@@ -1502,8 +1514,6 @@
 
   <script>
     // 4種別統合サンプルデータ（市外のチケット優待は lat/lng を null にしてカードのみ表示）
-    let showKvOnMap = true;
-
     const SAMPLE_ITEMS = [
       // 🌸 花装飾
       {
@@ -1883,10 +1893,7 @@ function initMap() {
       trailLayerGroup = L.layerGroup().addTo(map);
       markerLayerGroup = L.layerGroup().addTo(map);
       map.on('zoomend', () => {
-        const is3x = map.getZoom() >= 14;
-        document.querySelectorAll('.kv-banner-card').forEach(el => {
-          el.classList.toggle('scale-3x', is3x);
-        });
+        updateFeaturedOffsets();
       });
     }
 
@@ -2252,6 +2259,87 @@ function initMap() {
       </svg>`;
     }
 
+    let featuredMarkerRecords = [];
+    let activeFrontId = null;
+
+    function bringMarkerToFront(id) {
+      activeFrontId = id;
+      featuredMarkerRecords.forEach(rec => {
+        rec.marker.setZIndexOffset(rec.id === id ? 2000 : 600);
+        const el = rec.marker.getElement();
+        if (el) {
+          const card = el.querySelector('.kv-banner-card');
+          if (card) card.classList.toggle('is-front', rec.id === id);
+        }
+      });
+    }
+
+    // 広域表示のときだけ近い座標の特出しバナーをずらし、ズームイン時は実座標へ戻す
+    function updateFeaturedOffsets() {
+      if (!map || featuredMarkerRecords.length === 0) return;
+      const z = map.getZoom();
+      const isLg = z >= 14;
+      const cardSize = isLg ? 86 : 68;
+
+      // サイズをズームに合わせる
+      featuredMarkerRecords.forEach(rec => {
+        const el = rec.marker.getElement();
+        if (el) {
+          const card = el.querySelector('.kv-banner-card');
+          if (card) card.classList.toggle('scale-lg', isLg);
+        }
+      });
+
+      // ズーム14以上は実座標に収束させる
+      if (z >= 14) {
+        featuredMarkerRecords.forEach(rec => {
+          rec.marker.setLatLng([rec.lat, rec.lng]);
+        });
+        return;
+      }
+
+      // 画面ピクセル座標上で近いもの同士を簡易クラスター化して円周方向にオフセット
+      const minDistPx = cardSize * 0.95;
+      const pts = featuredMarkerRecords.map(rec => ({
+        rec,
+        px: map.latLngToLayerPoint([rec.lat, rec.lng])
+      }));
+      const visited = new Set();
+
+      for (let i = 0; i < pts.length; i++) {
+        if (visited.has(i)) continue;
+        const group = [i];
+        visited.add(i);
+        for (let j = i + 1; j < pts.length; j++) {
+          if (visited.has(j)) continue;
+          const dx = pts[j].px.x - pts[i].px.x;
+          const dy = pts[j].px.y - pts[i].px.y;
+          if (Math.hypot(dx, dy) < minDistPx) {
+            group.push(j);
+            visited.add(j);
+          }
+        }
+        if (group.length === 1) {
+          const r = pts[i].rec;
+          r.marker.setLatLng([r.lat, r.lng]);
+        } else {
+          // 重なりグループの重心から半径 radiusPx で均等配置
+          const radiusPx = Math.max(38, cardSize * 0.58);
+          let cx = 0, cy = 0;
+          group.forEach(idx => { cx += pts[idx].px.x; cy += pts[idx].px.y; });
+          cx /= group.length;
+          cy /= group.length;
+          group.forEach((idx, k) => {
+            const angle = (2 * Math.PI * k) / group.length - Math.PI / 2;
+            const nx = cx + Math.cos(angle) * radiusPx;
+            const ny = cy + Math.sin(angle) * radiusPx;
+            const newLatLng = map.layerPointToLatLng([nx, ny]);
+            pts[idx].rec.marker.setLatLng(newLatLng);
+          });
+        }
+      }
+    }
+
     function renderMarkers(items) {
       markerLayerGroup.clearLayers();
       markersById = {};
@@ -2260,19 +2348,22 @@ function initMap() {
       renderModelCourse();
       renderVisitedTrail(items);
 
+      featuredMarkerRecords = [];
+
       items.forEach(item => {
         if (item.lat === null || item.lng === null || isNaN(item.lat) || isNaN(item.lng)) return;
 
         const isVisited = visitedSet.has(item.id);
         const visitNum = getVisitOrderNumber(item.id);
+        const isFeaturedBanner = String(item.pin_type || '').toLowerCase() === 'featured' && item.image;
 
-        if (showKvOnMap && (item.category === 'venue' || item.category === 'pickup') && item.image) {
-          const is3x = map.getZoom() >= 14;
-          const cardSize = is3x ? 96 : 72;
+        if (isFeaturedBanner) {
+          const isLg = map.getZoom() >= 14;
+          const cardSize = isLg ? 86 : 68;
           const kvIcon = L.divIcon({
             className: 'kv-banner-marker',
             html: `
-              <div class="kv-banner-card ${is3x ? 'scale-3x' : ''}" onclick="scrollToCard('${escapeHtml(item.id)}')" title="${escapeHtml(item.name)}">
+              <div class="kv-banner-card ${isLg ? 'scale-lg' : ''}" data-id="${escapeHtml(item.id)}" title="${escapeHtml(item.name)}">
                 <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" />
                 <div class="kv-banner-tag">${isVisited ? '🌸✓ ' : ''}PICK UP</div>
               </div>
@@ -2280,8 +2371,23 @@ function initMap() {
             iconSize: [cardSize, cardSize],
             iconAnchor: [cardSize / 2, cardSize / 2]
           });
-          const marker = L.marker([item.lat, item.lng], { icon: kvIcon, zIndexOffset: 600 }).addTo(markerLayerGroup);
+          const marker = L.marker([item.lat, item.lng], {
+            icon: kvIcon,
+            zIndexOffset: activeFrontId === item.id ? 2000 : 600
+          }).addTo(markerLayerGroup);
+
+          marker.on('click', () => {
+            bringMarkerToFront(item.id);
+            scrollToCard(item.id);
+          });
+
           markersById[item.id] = marker;
+          featuredMarkerRecords.push({
+            id: item.id,
+            lat: item.lat,
+            lng: item.lng,
+            marker
+          });
           bounds.push([item.lat, item.lng]);
           return;
         }
@@ -2354,6 +2460,7 @@ function initMap() {
       if (bounds.length > 0) {
         map.fitBounds(bounds, { padding: [46, 36], maxZoom: 15 });
       }
+      updateFeaturedOffsets();
     }
 
     function buildCardHtml(item) {
@@ -2443,6 +2550,7 @@ function initMap() {
       if (!marker) return;
       document.getElementById('mapSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
       setTimeout(() => {
+        bringMarkerToFront(id);
         map.setView(marker.getLatLng(), 16);
         marker.openPopup();
       }, 350);
@@ -2705,7 +2813,8 @@ function initMap() {
         lng: hasValidCoords ? lngNum : null,
         emoji: row.emoji || (cat === 'venue' ? '💐' : (cat === 'satellite' ? '🎪' : '✨')),
         label: row.label || 'PICK UP',
-        image: resolvePickupImage(row, id)
+        image: resolvePickupImage(row, id),
+        pin_type: String(row.pin_type || 'normal').trim().toLowerCase()
       };
     }
 
