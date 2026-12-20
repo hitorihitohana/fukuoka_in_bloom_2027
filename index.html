@@ -325,6 +325,46 @@
     .pin-bus { background: var(--navy-accent); font-size: 13px; }
     .pin-satellite { background: var(--purple-accent); font-size: 13px; }
 
+    /* PICK UP KVバナーピン（2倍=72px / 3倍=96px） */
+    .kv-banner-marker {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      pointer-events: auto !important;
+    }
+    .kv-banner-card {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      border: 3px solid #FFFFFF;
+      overflow: hidden;
+      background: #FFFFFF;
+      box-shadow: 0 8px 20px rgba(140, 29, 78, 0.28), 0 0 0 2px var(--ffs-magenta);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.2s ease, width 0.2s ease, height 0.2s ease;
+    }
+    .kv-banner-card.scale-3x {
+      width: 96px;
+      height: 96px;
+      border-radius: 22px;
+    }
+    .kv-banner-card:hover { transform: translateY(-2px) scale(1.04); }
+    .kv-banner-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .kv-banner-tag {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(140, 29, 78, 0.88);
+      color: #FFFFFF;
+      font-size: 9px;
+      font-weight: 800;
+      text-align: center;
+      padding: 2px 4px;
+      line-height: 1.2;
+    }
+
     /* Section Header */
     .list-header {
       display: flex;
@@ -1461,6 +1501,8 @@
 
   <script>
     // 4種別統合サンプルデータ（市外のチケット優待は lat/lng を null にしてカードのみ表示）
+    let showKvOnMap = true;
+
     const SAMPLE_ITEMS = [
       // 🌸 花装飾
       {
@@ -1839,6 +1881,12 @@ function initMap() {
       courseLayerGroup = L.layerGroup().addTo(map);
       trailLayerGroup = L.layerGroup().addTo(map);
       markerLayerGroup = L.layerGroup().addTo(map);
+      map.on('zoomend', () => {
+        const is3x = map.getZoom() >= 14;
+        document.querySelectorAll('.kv-banner-card').forEach(el => {
+          el.classList.toggle('scale-3x', is3x);
+        });
+      });
     }
 
     const ACCORDION_IDS = { pickup:'pickupSection', flower:'flowerSection', benefit:'benefitSection', access:'accessSection', base:'accessSection' };
@@ -2216,6 +2264,26 @@ function initMap() {
 
         const isVisited = visitedSet.has(item.id);
         const visitNum = getVisitOrderNumber(item.id);
+
+        if (showKvOnMap && (item.category === 'venue' || item.category === 'pickup') && item.image) {
+          const is3x = map.getZoom() >= 14;
+          const cardSize = is3x ? 96 : 72;
+          const kvIcon = L.divIcon({
+            className: 'kv-banner-marker',
+            html: `
+              <div class="kv-banner-card ${is3x ? 'scale-3x' : ''}" onclick="scrollToCard('${escapeHtml(item.id)}')" title="${escapeHtml(item.name)}">
+                <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" />
+                <div class="kv-banner-tag">${isVisited ? '🌸✓ ' : ''}PICK UP</div>
+              </div>
+            `,
+            iconSize: [cardSize, cardSize],
+            iconAnchor: [cardSize / 2, cardSize / 2]
+          });
+          const marker = L.marker([item.lat, item.lng], { icon: kvIcon, zIndexOffset: 600 }).addTo(markerLayerGroup);
+          markersById[item.id] = marker;
+          bounds.push([item.lat, item.lng]);
+          return;
+        }
 
         let pinClass = `custom-pin pin-${item.category}`;
         let pinHtml = item.emoji || '●';
