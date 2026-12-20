@@ -988,15 +988,14 @@
       align-items: center;
       gap: 4px;
     }
-    .visited-btn:hover {
-      border-color: var(--green-main);
-      color: var(--green-dark);
-    }
-    .visited-btn.active {
-      background: var(--green-main);
-      color: #fff;
-      border-color: var(--green-main);
-    }
+    .visited-btn:hover { border-color: #D13F7B; color: #A8285E; background: #FFF7FA; }
+    .visited-btn.active { background: #FBE9F1; color: #A8285E; border-color: #D13F7B; }
+    .popup-actions { display:flex; flex-direction:column; gap:7px; margin-top:10px; }
+    .popup-actions-row { display:flex; gap:7px; flex-wrap:wrap; }
+    .popup-actions button, .popup-actions a { display:inline-flex; justify-content:center; align-items:center; border-radius:999px; padding:7px 12px; font-size:12px; font-weight:800; cursor:pointer; text-decoration:none; line-height:1.4; }
+    .popup-actions .visited-btn { font-size:12px; padding:7px 12px; }
+    .popup-detail-btn { background:#4F7D34; color:#fff !important; border:1px solid #4F7D34; }
+    .popup-gmap-btn { background:#1A73E8; color:#fff !important; border:1px solid #1A73E8; align-self:flex-start; }
     .spot-card.is-visited {
       background: #FCFDFB;
       border-color: rgba(91, 138, 60, 0.45);
@@ -1455,7 +1454,7 @@
       <div class="map-header">
         <span>🗺️ Fukuoka in Bloom WEBマップ</span>
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-          <span style="font-size:12px; font-weight:500;">ピンをタップで詳細カードへ</span>
+          <span style="font-size:12px; font-weight:500;">ピンをタップしてスポットをチェック！</span>
           <button type="button" class="map-expand-btn active" id="expandMapBtn">🗗 地図を小さくする</button>
         </div>
       </div>
@@ -1482,7 +1481,7 @@
     <div class="visit-progress-bar" id="visitProgressBar" aria-label="巡回進捗">
       <div class="visit-progress-left">
         <div class="visit-progress-title">
-          <span id="visitProgressText">🚶 訪問記録：0 / 10 箇所</span>
+          <span id="visitProgressText">🚶 おでかけ記録：0 / 10 箇所</span>
           <span id="visitProgressPct" style="font-size:12px; color:var(--text-sub);">0%</span>
         </div>
         <div class="progress-track">
@@ -1491,9 +1490,9 @@
       </div>
       <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
         <span class="bloom-legend-chip" id="trailStatusChip">🌱 咲いた花：0輪</span>
-        <button type="button" class="visit-filter-btn" id="unvisitedOnlyBtn">未訪問のみ</button>
-        <button type="button" class="visit-filter-btn" id="visitedOnlyBtn">訪問済みのみ</button>
-        <button type="button" class="trail-reset-btn" id="resetVisitBtn" title="訪問記録と咲いた花をリセット">記録リセット</button>
+        <button type="button" class="visit-filter-btn" id="unvisitedOnlyBtn">まだ行ってない</button>
+        <button type="button" class="visit-filter-btn" id="visitedOnlyBtn">行ったところ</button>
+        <button type="button" class="trail-reset-btn" id="resetVisitBtn" title="おでかけ記録と咲いた花をリセット">記録をリセット</button>
       </div>
     </div>
     <details class="accordion-section pickup-accordion" id="pickupSection" open>
@@ -1752,13 +1751,14 @@
       } else {
         visitedOrder.push(id);
       }
-      saveVisited();
-      render();
-    }
-
-    function resetVisited() {
+        saveVisited();
+        const popupWasOpen = !!(map && map.hasLayer && map._popup && map._popup._source === markersById[id]);
+        render(true);
+        if (popupWasOpen && markersById[id]) markersById[id].openPopup();
+      }
+      function resetVisited() {
       if (visitedOrder.length === 0) return;
-      if (!confirm('これまでの訪問記録と咲いた花をリセットしますか？')) return;
+      if (!confirm('これまでのおでかけ記録と咲いた花をリセットしますか？')) return;
       visitedOrder = [];
       saveVisited();
       render();
@@ -1788,7 +1788,7 @@
       if (textEl) {
         textEl.textContent = count > 0 && count === total
           ? `🎉 全スポット制覇！ ${count} / ${total} 箇所`
-          : `🚶 訪問記録：${count} / ${total} 箇所（${rankLabel}）`;
+          : `🚶 おでかけ記録：${count} / ${total} 箇所（${rankLabel}）`;
       }
       if (pctEl) pctEl.textContent = `${pct}%`;
       if (fillEl) fillEl.style.width = `${pct}%`;
@@ -1810,6 +1810,7 @@
     let map;
     let markersById = {};
     let markerLayerGroup;
+    let lastRenderedMapItems = [];
 
 
     function parseIsoDateLocal(str) {
@@ -2106,8 +2107,8 @@ map.on('zoomend', () => {
       const parts = [];
       if (onlyAvailableToday) parts.push('📅 今日使えるのみ');
       if (onlyFavorites) parts.push('♥ お気に入り');
-      if (visitFilterMode === 'unvisited') parts.push('未訪問のみ');
-      if (visitFilterMode === 'visited') parts.push('訪問済みのみ');
+      if (visitFilterMode === 'unvisited') parts.push('まだ行ってない');
+      if (visitFilterMode === 'visited') parts.push('行ったところ');
       if (selectedCat !== 'all') parts.push(CAT_META[selectedCat].label);
       if (selectedArea !== 'すべて') parts.push(selectedArea);
       if (selectedStatus === 'published') parts.push('公開中のみ');
@@ -2132,7 +2133,7 @@ map.on('zoomend', () => {
       openBtn.classList.toggle('has-filter', extraCount > 0);
     }
 
-    function render() {
+      function render(preserveMapView = false) {
       updateTabCounts();
       const filtered = getFilteredItems();
       const regionalItems = filtered.filter(isRegionalBenefit);
@@ -2160,7 +2161,7 @@ map.on('zoomend', () => {
 
       updateFilterStatusIndicators();
       updateVisitProgress();
-      renderMarkers(mapItems);
+        renderMarkers(mapItems, preserveMapView);
       renderPickupSection(pickupItems);
       renderCards(flowerItems);
       document.getElementById('benefitContainer').innerHTML = benefitItems.map(buildCardHtml).join('');
@@ -2430,7 +2431,28 @@ map.on('zoomend', () => {
       }
     }
 
-function renderMarkers(items) {
+      function buildSpotPopupHtml(item) {
+        const id = escapeHtml(item.id);
+        const visited = visitedSet.has(item.id);
+        return `
+          <div style="font-family:'Noto Sans JP',sans-serif; min-width:210px; max-width:270px;">
+            <div style="font-weight:800;font-size:11.5px;color:#555;">
+              ${item.category === 'benefit' ? getTicketSvg('#6B4B00', '#FFFDF5').replace('pin-ticket-svg', 'ticket-icon-inline') : ''}${escapeHtml(CAT_META[item.category].label)}${item.no ? ' No.' + escapeHtml(item.no) : ''}｜${escapeHtml(item.area)}
+            </div>
+            <div style="font-weight:800;font-size:14px;margin:3px 0 5px;">${escapeHtml(item.name)}</div>
+            ${item.benefit ? `<div style="font-size:11.5px;background:#FFF8E1;border-radius:6px;padding:4px 6px;margin-bottom:5px;color:#6B4B00;">🎁 ${escapeHtml(item.benefit)}</div>` : ''}
+            ${formatPeriodText(item) ? `<div style="font-size:11px;color:#6B4B00;margin-bottom:3px;">📅 ${escapeHtml(formatPeriodText(item))}</div>` : ''}
+            ${item.location_detail ? `<div style="font-size:11.5px;color:#446B2B;margin-bottom:6px;">📍 ${escapeHtml(item.location_detail)}</div>` : ''}
+            <div class="popup-actions">
+              <div class="popup-actions-row">
+                <button type="button" class="visited-btn ${visited ? 'active' : ''}" aria-pressed="${visited}" onclick="toggleVisited('${id}')">${visited ? '🌸 行ったよ！' : '行ったよ！'}</button>
+                <button type="button" class="popup-detail-btn" onclick="scrollToCard('${id}')">🔎 詳しく見る</button>
+              </div>
+              <a class="popup-gmap-btn" href="${getGoogleMapsUrl(item)}" target="_blank" rel="noopener noreferrer">Googleマップ ↗</a>
+            </div>
+          </div>`;
+      }
+function renderMarkers(items, preserveMapView = false) {
       lastRenderedMapItems = Array.isArray(items) ? items : [];
       markerLayerGroup.clearLayers();
       markersById = {};
@@ -2465,12 +2487,8 @@ function renderMarkers(items) {
           const marker = L.marker([item.lat, item.lng], {
             icon: kvIcon,
             zIndexOffset: activeFrontId === item.id ? 2000 : 600
-          }).addTo(markerLayerGroup);
-
-          marker.on('click', () => {
-            bringMarkerToFront(item.id);
-            scrollToCard(item.id);
-          });
+          }).bindPopup(buildSpotPopupHtml(item)).addTo(markerLayerGroup);
+          marker.on('click', () => bringMarkerToFront(item.id));
 
           markersById[item.id] = marker;
           featuredMarkerRecords.push({
@@ -2533,30 +2551,14 @@ function renderMarkers(items) {
           iconAnchor: [size[0] / 2, size[1] / 2]
         });
 
-        const popupHtml = `
-          <div style="font-family:'Noto Sans JP',sans-serif; min-width:190px;">
-            <div style="font-weight:800; font-size:11.5px; color:#555;">
-              ${item.category === 'benefit' ? getTicketSvg('#6B4B00', '#FFFDF5').replace('pin-ticket-svg', 'ticket-icon-inline') : ''}${escapeHtml(CAT_META[item.category].label)}${item.no ? ' No.' + escapeHtml(item.no) : ''}｜${escapeHtml(item.area)}
-            </div>
-            <div style="font-weight:800; font-size:14px; margin:2px 0 4px;">${escapeHtml(item.name)}</div>
-            ${item.benefit ? `<div style="font-size:11.5px; background:#FFF8E1; border-radius:6px; padding:4px 6px; margin-bottom:5px; color:#6B4B00;">🎁 ${escapeHtml(item.benefit)}</div>` : ''}
-            ${formatPeriodText(item) ? `<div style="font-size:11px; color:#6B4B00; margin-bottom:3px;">📅 ${escapeHtml(formatPeriodText(item))}</div>` : ''}
-            ${item.location_detail ? `<div style="font-size:11.5px; color:#446B2B; margin-bottom:6px;">📍 ${escapeHtml(item.location_detail)}</div>` : ''}
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button onclick="scrollToCard('${escapeHtml(item.id)}')" style="background:#5B8A3C;color:#fff;border:none;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;">詳細カードを見る</button>
-              <a href="${getGoogleMapsUrl(item)}" target="_blank" rel="noopener noreferrer" style="background:#1A73E8;color:#fff;text-decoration:none;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;display:inline-block;">Googleマップ↗</a>
-            </div>
-          </div>
-        `;
-
-        const marker = L.marker([item.lat, item.lng], { icon }).bindPopup(popupHtml);
+        const marker = L.marker([item.lat, item.lng], { icon }).bindPopup(buildSpotPopupHtml(item));
         marker.addTo(markerLayerGroup);
         markersById[item.id] = marker;
         bounds.push([item.lat, item.lng]);
       });
 
-      if (bounds.length > 0) {
-        map.fitBounds(bounds, { padding: [46, 36], maxZoom: 15 });
+        if (bounds.length > 0 && !preserveMapView) {
+          map.fitBounds(bounds, { padding: [46, 36], maxZoom: 15 });
       }
       updateFeaturedOffsets();
     }
@@ -2619,7 +2621,7 @@ function renderMarkers(items) {
                   ${item.hours ? `<span>🕒 ${escapeHtml(item.hours)}</span>` : ''}
                 </div>
                 <div class="card-footer-actions">
-                  <button type="button" class="visited-btn ${visitedSet.has(item.id) ? 'active' : ''}" onclick="toggleVisited('${escapeHtml(item.id)}')">${visitedSet.has(item.id) ? '✓ 訪問済み' : '＋ 訪問済'}</button>
+                  <button type="button" class="visited-btn ${visitedSet.has(item.id) ? 'active' : ''}" aria-pressed="${visitedSet.has(item.id)}" onclick="toggleVisited('${escapeHtml(item.id)}')">${visitedSet.has(item.id) ? '🌸 行ったよ！' : '行ったよ！'}</button>
                   ${hasCoords
                     ? `<button class="map-btn" onclick="focusOnMap('${escapeHtml(item.id)}')">地図で見る</button>`
                     : `<span class="no-map-note">市外エリア</span>`}
