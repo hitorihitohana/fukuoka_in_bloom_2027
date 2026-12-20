@@ -1944,9 +1944,11 @@ function initMap() {
       trailLayerGroup = L.layerGroup([], { pane: 'flowerPane' }).addTo(map);
       markerLayerGroup = L.layerGroup().addTo(map);
 map.on('zoomend', () => {
-        updateFeaturedOffsets();
-        renderVisitedTrail(lastRenderedMapItems);
-      });
+  updateFeaturedOffsets();
+  renderVisitedTrail(lastRenderedMapItems);
+
+  console.log('現在のズーム値：', map.getZoom());
+});
     }
 
     const ACCORDION_IDS = { pickup:'pickupSection', flower:'flowerSection', benefit:'benefitSection', access:'accessSection', base:'accessSection' };
