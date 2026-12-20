@@ -2172,8 +2172,18 @@ map.on('zoomend', () => {
       // 地図ピンは現在選択中のタブに連動 ＋ ベース（植物園・サテライト・シャトルバス・PICK UP）は常時表示（チェックでON/OFF可）
       const tabMapItems = [...mainItems, ...pickupItems, ...accessItems].filter(i => i.lat !== null && i.lng !== null);
       const baseMapItems = showBaseOnMap
-        ? SAMPLE_ITEMS.filter(i => isPublicItem(i) && BASE_CATS.has(i.category) && i.lat !== null && i.lng !== null)
-        : [];
+const baseMapItems = showBaseOnMap
+  ? SAMPLE_ITEMS.filter(i =>
+      isPublicItem(i) &&
+      BASE_CATS.has(i.category) &&
+      i.lat !== null &&
+      i.lng !== null &&
+      (
+        selectedArea === 'すべて' ||
+        normalizeArea(i.area) === selectedArea
+      )
+    )
+  : [];
       const seenMapIds = new Set();
       const mapItems = [];
       [...tabMapItems, ...baseMapItems].forEach(it => {
