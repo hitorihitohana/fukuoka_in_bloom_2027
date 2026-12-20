@@ -1436,6 +1436,31 @@
     .dock-state { font-size:10px; opacity:.8; margin-left:3px; }
     .dock-cat-btn.is-open { border-color:var(--green-main); background:#EEF4EA; }
     @media(max-width:640px) { .accordion-section > summary { font-size:14px; padding:14px 12px; } .accordion-content { padding:10px; } }
+
+    /* ヘッダーの文字が咲く、おでかけラリー */
+    .header-inner { flex-wrap: nowrap; }
+    .bloom-word-panel { flex: 1 1 auto; min-width: 0; max-width: 390px; padding: 5px 12px; border-radius: 12px; background: #FFF7FA; border: 1px solid #F3DDE6; text-align: center; position: relative; }
+    .bloom-word { font-family: 'Plus Jakarta Sans', sans-serif; font-size: clamp(14px, 1.7vw, 19px); font-weight: 800; letter-spacing: .015em; line-height: 1.35; white-space: nowrap; }
+    .bloom-letter { color: #B8B2B6; display: inline-block; transition: color .35s ease, transform .35s ease; }
+    .bloom-letter.lit { color: #D13F7B; }
+    .bloom-letter.just-lit { animation: letterBloom .55s ease-out; }
+    .bloom-space { display: inline-block; width: .32em; }
+    .bloom-caption { font-size: 10px; color: #7B6170; font-weight: 700; line-height: 1.45; }
+    .bloom-word-panel.completed { background: #FFF0F6; border-color: #D13F7B; }
+    .bloom-word-panel.full-bloom { background: #FBE9F1; box-shadow: 0 0 0 2px #F7CADC inset; }
+    .bloom-spark { position: absolute; right: 5px; top: -9px; font-size: 17px; pointer-events:none; animation: letterBloom .7s ease-out; }
+    @keyframes letterBloom { 0% { transform: scale(.65) translateY(4px); opacity:.3; } 65% { transform: scale(1.2) translateY(-3px); opacity:1; } 100% { transform: scale(1); opacity:1; } }
+    @media (prefers-reduced-motion: reduce) { .bloom-letter, .bloom-spark { animation:none !important; transition:none !important; } }
+    @media (max-width: 700px) {
+      .header-inner { flex-wrap:wrap; gap:6px 8px; padding:8px 12px; }
+      .brand-logo { height:28px; }
+      .bloom-word-panel { order:3; flex: 1 1 100%; max-width:none; padding:4px 10px; }
+      .no-search { margin-left:auto; }
+      .bloom-word { font-size:17px; }
+    }
+    /* 大きな進捗バーを省き、絞り込み操作だけ残す */
+    .visit-progress-bar { padding: 9px 13px; }
+    .visit-progress-left { display:none; }
   </style>
 </head>
 <body>
@@ -1445,8 +1470,12 @@
     <div class="header-inner">
 <div class="brand">
         <img src="./images/header_logo.png" alt="Fukuoka in Bloom まちも、ひとも、オシャレに！" class="brand-logo" />
-      </div>
-      <form class="no-search" id="noSearchForm">
+        </div>
+        <div class="bloom-word-panel" id="bloomWordPanel" aria-label="Fukuoka in Bloom おでかけラリーの進捗">
+          <div class="bloom-word" id="bloomWord" aria-hidden="true">Fukuoka in Bloom</div>
+          <div class="bloom-caption" id="bloomCaption" aria-live="polite">行った場所を増やして文字を咲かせよう！ 0/14</div>
+        </div>
+        <form class="no-search" id="noSearchForm">
         <label for="noInput">マップNo.</label>
         <input id="noInput" type="text" inputmode="numeric" placeholder="01" maxlength="3" />
         <button type="submit">移動</button>
@@ -1795,9 +1824,50 @@
       return idx >= 0 ? idx + 1 : null;
     }
 
+    const BLOOM_WORD_TEXT = 'Fukuoka in Bloom';
+    const BLOOM_LETTERS_TOTAL = 14; // 空白を除いた文字数
+    let lastBloomLit = null;
+    let lastBloomFull = false;
+    function updateBloomWord(count, total) {
+      const wordEl = document.getElementById('bloomWord');
+      const captionEl = document.getElementById('bloomCaption');
+      const panel = document.getElementById('bloomWordPanel');
+      if (!wordEl || !captionEl || !panel) return;
+      const lit = Math.min(BLOOM_LETTERS_TOTAL, Math.max(0, count));
+      const full = total > 0 && count >= total;
+      let index = 0;
+      wordEl.innerHTML = [...BLOOM_WORD_TEXT].map(ch => {
+        if (ch === ' ') return '<span class="bloom-space" aria-hidden="true"></span>';
+        index++;
+        const newlyLit = lastBloomLit !== null && lit > lastBloomLit && index > lastBloomLit && index <= lit;
+        return `<span class="bloom-letter ${index <= lit ? 'lit' : ''} ${newlyLit ? 'just-lit' : ''}">${ch}</span>`;
+      }).join('');
+      panel.classList.toggle('completed', lit === BLOOM_LETTERS_TOTAL);
+      panel.classList.toggle('full-bloom', full);
+      if (full) {
+        captionEl.textContent = `🎉 まちが花でいっぱいになったよ！ ${count}/${total}か所`;
+      } else if (lit === BLOOM_LETTERS_TOTAL) {
+        captionEl.textContent = `🌸 文字が完成！ 次はまちを満開に ${count}/${total}か所`;
+      } else {
+        captionEl.textContent = `🌱 1か所で1文字咲くよ ${count}/14文字 ・ 全${total}か所`;
+      }
+      const oldSpark = panel.querySelector('.bloom-spark');
+      if (oldSpark) oldSpark.remove();
+      if ((lastBloomLit !== null && lit > lastBloomLit) || (full && !lastBloomFull)) {
+        const spark = document.createElement('span');
+        spark.className = 'bloom-spark';
+        spark.textContent = full ? '💐✨' : '🌸';
+        spark.setAttribute('aria-hidden', 'true');
+        panel.appendChild(spark);
+        setTimeout(() => spark.remove(), 1100);
+      }
+      lastBloomLit = lit;
+      lastBloomFull = full;
+    }
     function updateVisitProgress() {
-      const total = SAMPLE_ITEMS.length;
-      const count = visitedOrder.length;
+      const total = SAMPLE_ITEMS.filter(isPublicItem).length;
+      const count = visitedOrder.filter(id => SAMPLE_ITEMS.some(i => i.id === id && isPublicItem(i))).length;
+      updateBloomWord(count, total);
       const pct = total > 0 ? Math.round((count / total) * 100) : 0;
 
       const textEl = document.getElementById('visitProgressText');
