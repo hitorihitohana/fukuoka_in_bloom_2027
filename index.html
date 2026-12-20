@@ -1781,10 +1781,13 @@
       return new Date(now.getFullYear(), now.getMonth(), now.getDate());
     }
 
-    function isAvailableToday(item) {
-      const start = parseIsoDateLocal(item.period_start);
-      const end = parseIsoDateLocal(item.period_end);
-      if (!start && !end) return true; // 期間未設定は常時対象
+function isAvailableToday(item) {
+      const rawS = String(item.period_start || '').trim();
+      const rawE = String(item.period_end || '').trim();
+      const start = parseIsoDateLocal(rawS);
+      const end = parseIsoDateLocal(rawE);
+      if ((rawS && !start) || (rawE && !end)) return false; // 「下旬」など未確定文字は判定対象外
+      if (!start && !end) return true; // 両方空欄は常時対象
       const today = getTodayLocal();
       if (start && today < start) return false;
       if (end && today > end) return false;
@@ -2516,8 +2519,8 @@ function initMap() {
               ${item.description ? `<p class="spot-desc">${escapeHtml(item.description)}</p>` : ''}
               ${creditHtml}
               <div class="card-footer">
-                <div class="card-schedule">
-                  ${formatPeriodText(item) ? `<span>📅 ${escapeHtml(formatPeriodText(item))} ${isAvailableToday(item) ? '<span class="period-active-tag">（今日OK）</span>' : '<span class="period-inactive-tag">（期間外）</span>'}</span>` : ''}
+<div class="card-schedule">
+                  ${formatPeriodText(item) ? `<span>📅 ${escapeHtml(formatPeriodText(item))} ${(parseIsoDateLocal(item.period_start) || parseIsoDateLocal(item.period_end)) ? (isAvailableToday(item) ? '<span class="period-active-tag">（今日OK）</span>' : '<span class="period-inactive-tag">（期間外）</span>') : '<span class="period-inactive-tag">（日程未定）</span>'}</span>` : ''}
                   ${item.hours ? `<span>🕒 ${escapeHtml(item.hours)}</span>` : ''}
                 </div>
                 <div class="card-footer-actions">
