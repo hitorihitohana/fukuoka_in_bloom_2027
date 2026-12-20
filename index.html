@@ -289,6 +289,51 @@
     }
 
     /* Custom Pins by Category */
+    .custom-pin.visited-pin {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      overflow: visible !important;
+      position: relative;
+    }
+    .custom-pin.visited-pin .pin-petal-bg {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 60px;
+      height: 60px;
+      transform: translate(-50%, -50%);
+      z-index: 1;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 4px rgba(140, 29, 78, 0.25));
+    }
+    .custom-pin.visited-pin .pin-front-badge {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      border: 2.5px solid #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      color: #fff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 11px;
+    }
+    .custom-pin.visited-pin .pin-front-badge.pin-flower { background: var(--pink-accent); }
+    .custom-pin.visited-pin .pin-front-badge.pin-flower.ready { background: #8D8D8D; }
+    .custom-pin.visited-pin .pin-front-badge.pin-benefit {
+      background: linear-gradient(135deg, #F5B800 0%, #D99600 100%);
+      color: #2B2100;
+      font-size: 13px;
+    }
+    .custom-pin.visited-pin .pin-front-badge.pin-bus { background: var(--navy-accent); font-size: 13px; }
+    .custom-pin.visited-pin .pin-front-badge.pin-venue { background: #2E7D32; font-size: 14px; }
+    .custom-pin.visited-pin .pin-front-badge.pin-satellite { background: var(--purple-accent); font-size: 13px; }
+    .custom-pin.visited-pin .pin-front-badge.pin-pickup { background: var(--ffs-magenta); font-size: 13px; }
     .custom-pin {
       border: 2px solid #fff;
       border-radius: 999px;
@@ -1018,13 +1063,7 @@
     }
 
 
-    /* 訪問済みピン（花びら＆チェック演出）＋巡回順バッジ */
-    .custom-pin.visited-pin {
-      background: linear-gradient(135deg, #6BA347 0%, #EC407A 100%) !important;
-      border-color: #FFF9C4 !important;
-      box-shadow: 0 4px 12px rgba(91, 138, 60, 0.42), 0 0 0 3px rgba(236, 64, 122, 0.22);
-      transform: scale(1.06);
-    }
+
     .visit-order-badge {
       position: absolute;
       top: -7px;
@@ -1268,13 +1307,18 @@
 
     /* Blooming flowers effect on map when visiting spots */
     .bloom-flower-marker {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      pointer-events: none !important;
       user-select: none;
-      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.16));
-      animation: bloomPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      overflow: visible !important;
+    }
+    .bloom-flower-marker img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
     }
     @keyframes bloomPop {
       0% { transform: scale(0) rotate(-18deg); opacity: 0; }
@@ -1615,7 +1659,7 @@
         name: 'Fukuoka Flower Show 2027（メイン会場）', area: '浄水通り・薬院',
         location_detail: '福岡市植物園／福岡市中央区小笹5丁目1-1',
         description: 'Fukuoka Flower Show のメイン会場。国際水準のガーデンコンテストなどをお楽しみください',
-        period_start: '2027-4-3', period_end: '2027-04-7', hours: '10:00〜18:00 4/3のみ21:00まで', status: 'published',
+        period_start: '2027-4-3', period_end: '2027-4-7', hours: '10:00〜18:00 4/3のみ21:00まで', status: 'published',
         lat: 33.569897455556834, lng: 130.392269605623, emoji: '💐', label: 'Fukuoka Flower Show 2027（メイン会場／福岡市植物園）'
       },
 
@@ -1892,8 +1936,12 @@ function initMap() {
         attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
         maxZoom: 19
       }).addTo(map);
+      const flowerPane = map.createPane('flowerPane');
+      flowerPane.style.zIndex = '450';
+      flowerPane.style.pointerEvents = 'none';
+
       courseLayerGroup = L.layerGroup().addTo(map);
-      trailLayerGroup = L.layerGroup().addTo(map);
+      trailLayerGroup = L.layerGroup([], { pane: 'flowerPane' }).addTo(map);
       markerLayerGroup = L.layerGroup().addTo(map);
       map.on('zoomend', () => {
         updateFeaturedOffsets();
@@ -2205,8 +2253,31 @@ function initMap() {
       return x - Math.floor(x);
     }
 
+    function getFlowerIllustrationDataUri(typeIdx) {
+      const palettes = [
+        { petal: '#F06292', center: '#FFE082', leaf: '#66BB6A' }, // ピンク
+        { petal: '#FF7043', center: '#FFF59D', leaf: '#81C784' }, // オレンジ
+        { petal: '#BA68C8', center: '#FFE082', leaf: '#66BB6A' }, // ラベンダー
+        { petal: '#FFD54F', center: '#8D6E63', leaf: '#4CAF50' }, // イエロー
+        { petal: '#EC407A', center: '#FFFFFF', leaf: '#66BB6A' }, // マゼンタ
+        { petal: '#64B5F6', center: '#FFE082', leaf: '#81C784' }  // ネモフィラ
+      ];
+      const p = palettes[typeIdx % palettes.length];
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">`
+        + `<ellipse cx="11" cy="28" rx="6" ry="3.2" transform="rotate(-25 11 28)" fill="${p.leaf}"/>`
+        + `<ellipse cx="25" cy="28" rx="6" ry="3.2" transform="rotate(25 25 28)" fill="${p.leaf}"/>`
+        + `<g transform="translate(18 16)">`
+        + `<circle cx="0" cy="-7.2" r="5.5" fill="${p.petal}" stroke="#FFFFFF" stroke-width="1.3"/>`
+        + `<circle cx="6.8" cy="-2.2" r="5.5" fill="${p.petal}" stroke="#FFFFFF" stroke-width="1.3"/>`
+        + `<circle cx="4.2" cy="5.8" r="5.5" fill="${p.petal}" stroke="#FFFFFF" stroke-width="1.3"/>`
+        + `<circle cx="-4.2" cy="5.8" r="5.5" fill="${p.petal}" stroke="#FFFFFF" stroke-width="1.3"/>`
+        + `<circle cx="-6.8" cy="-2.2" r="5.5" fill="${p.petal}" stroke="#FFFFFF" stroke-width="1.3"/>`
+        + `<circle cx="0" cy="0" r="4.1" fill="${p.center}"/>`
+        + `</g></svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
     function renderVisitedTrail(visibleItems) {
-      // 「花びらルート線」は廃止し、訪問したスポットの周りに花がどんどん咲いていく演出に変更
       trailLayerGroup.clearLayers();
       const visibleIds = new Set(visibleItems.map(i => i.id));
       const bloomPoints = visitedOrder
@@ -2216,37 +2287,35 @@ function initMap() {
 
       if (bloomPoints.length === 0) return;
 
-      const flowerEmojis = ['🌸', '🌷', '🌼', '💐', '🌺', '🌻', '🪻'];
       const totalVisited = visitedOrder.length;
-      // 訪問数が増えるほど1スポットあたりの花の数も少しずつ増えて、まち全体が華やかになる
-      const flowersPerSpot = Math.min(8, 3 + Math.floor(totalVisited / 2));
+      const flowersPerSpot = Math.min(12, 7 + Math.floor(totalVisited / 2));
 
       bloomPoints.forEach((pt, pIdx) => {
-        // やわらかい花畑のグラデーション円
         L.circle([pt.lat, pt.lng], {
-          radius: 75 + Math.min(60, totalVisited * 8),
-          color: '#F48FB1',
-          weight: 0,
+          pane: 'flowerPane',
+          radius: 85 + Math.min(60, totalVisited * 6),
+          stroke: false,
           fillColor: '#FCE4EC',
-          fillOpacity: 0.36,
+          fillOpacity: 0.35,
           interactive: false
         }).addTo(trailLayerGroup);
 
         for (let k = 0; k < flowersPerSpot; k++) {
           const seedBase = (pt.lat * 1000 + pt.lng * 1000) + pIdx * 31 + k * 17;
-          const angle = (k / flowersPerSpot) * Math.PI * 2 + seededRand(seedBase) * 0.65;
-          const distLat = (0.00045 + seededRand(seedBase + 1) * 0.00085) * Math.sin(angle);
-          const distLng = (0.00055 + seededRand(seedBase + 2) * 0.00105) * Math.cos(angle);
-          const emoji = flowerEmojis[Math.floor(seededRand(seedBase + 3) * flowerEmojis.length)];
-          const sizePx = 14 + Math.floor(seededRand(seedBase + 4) * 11);
+          const angle = (k / flowersPerSpot) * Math.PI * 2 + seededRand(seedBase) * 0.4;
+          const distLat = (0.00028 + seededRand(seedBase + 1) * 0.00062) * Math.sin(angle);
+          const distLng = (0.00035 + seededRand(seedBase + 2) * 0.00078) * Math.cos(angle);
+          const sizePx = 28 + Math.floor(seededRand(seedBase + 4) * 10);
+          const src = getFlowerIllustrationDataUri(pIdx + k);
 
           const flowerIcon = L.divIcon({
             className: 'bloom-flower-marker',
-            html: `<div style="font-size:${sizePx}px;line-height:1;">${emoji}</div>`,
-            iconSize: [sizePx + 4, sizePx + 4],
-            iconAnchor: [(sizePx + 4) / 2, (sizePx + 4) / 2]
+            html: `<img src="${src}" alt="" />`,
+            iconSize: [sizePx, sizePx],
+            iconAnchor: [sizePx / 2, sizePx / 2]
           });
           L.marker([pt.lat + distLat, pt.lng + distLng], {
+            pane: 'flowerPane',
             icon: flowerIcon,
             interactive: false
           }).addTo(trailLayerGroup);
@@ -2400,19 +2469,17 @@ function initMap() {
         let size = [30, 30];
 
         if (item.category === 'flower') {
-          pinHtml = isVisited ? '🌸✓' : escapeHtml(item.no || '花');
-          if (!isVisited && item.status !== 'published') pinClass += ' ready';
-          if (isVisited) size = [34, 34];
+          pinHtml = escapeHtml(item.no || '花');
+          if (item.status !== 'published') pinClass += ' ready';
         } else if (item.category === 'benefit') {
-          pinHtml = isVisited ? '🌸✓' : getTicketSvg('#2B2100', '#FFFDF5');
-          if (isVisited) size = [34, 34];
+          pinHtml = getTicketSvg('#2B2100', '#FFFDF5');
         } else if (item.category === 'bus') {
-          pinHtml = isVisited ? '🌸' : '🚌';
+          pinHtml = '🚌';
         } else if (item.category === 'venue') {
-          pinHtml = isVisited ? '🌸✓' : '🌿';
+          pinHtml = '🌿';
           size = [36, 36];
         } else if (item.category === 'satellite') {
-          pinHtml = isVisited ? '🌸✓' : '🎪';
+          pinHtml = '🎪';
           size = [34, 34];
         }
 
@@ -2425,8 +2492,17 @@ function initMap() {
 
         if (isVisited) {
           pinClass += ' visited-pin';
-          const badgeHtml = visitNum ? `<span class="visit-order-badge">${visitNum}</span>` : '';
-          pinHtml = `<span>${pinHtml}</span>${badgeHtml}${actualCourseBadge}`;
+          const frontClass = `pin-front-badge pin-${item.category}${item.category === 'flower' && item.status !== 'published' ? ' ready' : ''}`;
+          const petalSvg = `<svg class="pin-petal-bg" viewBox="0 0 64 64" aria-hidden="true">
+            <g transform="translate(32 32)">
+              <circle cx="0" cy="-17.5" r="10.5" fill="#F48FB1" stroke="#FFFFFF" stroke-width="2"/>
+              <circle cx="16.6" cy="-5.4" r="10.5" fill="#F48FB1" stroke="#FFFFFF" stroke-width="2"/>
+              <circle cx="10.3" cy="14.2" r="10.5" fill="#F48FB1" stroke="#FFFFFF" stroke-width="2"/>
+              <circle cx="-10.3" cy="14.2" r="10.5" fill="#F48FB1" stroke="#FFFFFF" stroke-width="2"/>
+              <circle cx="-16.6" cy="-5.4" r="10.5" fill="#F48FB1" stroke="#FFFFFF" stroke-width="2"/>
+            </g>
+          </svg>`;
+          pinHtml = `${petalSvg}<span class="${frontClass}">${pinHtml}</span>${actualCourseBadge}`;
         } else if (actualCourseBadge) {
           pinHtml = `<span>${pinHtml}</span>${actualCourseBadge}`;
         }
