@@ -2281,7 +2281,7 @@ map.on('zoomend', () => {
    function renderVisitedTrail(visibleItems) {
       trailLayerGroup.clearLayers();
       const zoom = map ? map.getZoom() : 13;
-      const spreadScale = zoom <= 12 ? 10.0 : zoom <= 13 ? 5.0 : 2.0;
+      const spreadScale = zoom <= 12 ? 15.0 : zoom <= 13 ? 6.0 : 2.0;
 
       const visibleIds = new Set((visibleItems || []).map(i => i.id));
       const bloomPoints = visitedOrder
@@ -2292,7 +2292,7 @@ map.on('zoomend', () => {
       if (bloomPoints.length === 0) return;
 
       const totalVisited = visitedOrder.length;
-      const flowersPerSpot = zoom <= 12 ? 30 : Math.min(50, 30 + Math.floor(totalVisited * 2));
+      const flowersPerSpot = zoom <= 12 ? 8 : zoom <= 13 ? 18 : Math.min(50, 30 + Math.floor(totalVisited * 2));
 
       bloomPoints.forEach((pt, pIdx) => {
         if (zoom >= 14) {
