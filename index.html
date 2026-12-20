@@ -990,10 +990,27 @@
     }
     .visited-btn:hover { border-color: #D13F7B; color: #A8285E; background: #FFF7FA; }
     .visited-btn.active { background: #FBE9F1; color: #A8285E; border-color: #D13F7B; }
-    .popup-actions { display:flex; flex-direction:column; gap:7px; margin-top:10px; }
-    .popup-actions-row { display:flex; gap:7px; flex-wrap:wrap; }
-    .popup-actions button, .popup-actions a { display:inline-flex; justify-content:center; align-items:center; border-radius:999px; padding:7px 12px; font-size:12px; font-weight:800; cursor:pointer; text-decoration:none; line-height:1.4; }
-    .popup-actions .visited-btn { font-size:12px; padding:7px 12px; }
+   .popup-actions {
+  display: flex;
+  flex-direction: row;
+  gap: 5px;
+  margin-top: 10px;
+  width: 100%;
+}
+
+.popup-actions-row {
+  display: contents;
+}
+
+.popup-actions button,
+.popup-actions a {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: nowrap;
+  padding: 7px 5px;
+  font-size: 11px;
+  justify-content: center;
+}    .popup-actions .visited-btn { font-size:12px; padding:7px 12px; }
     .popup-detail-btn { background:#4F7D34; color:#fff !important; border:1px solid #4F7D34; }
     .popup-gmap-btn { background:#1A73E8; color:#fff !important; border:1px solid #1A73E8; align-self:flex-start; }
     .spot-card.is-visited {
@@ -2447,9 +2464,9 @@ map.on('zoomend', () => {
             <div class="popup-actions">
               <div class="popup-actions-row">
                 <button type="button" class="visited-btn ${visited ? 'active' : ''}" aria-pressed="${visited}" onclick="toggleVisited('${id}')">${visited ? '🌸 行ったよ！' : '行ったよ！'}</button>
-                <button type="button" class="popup-detail-btn" onclick="scrollToCard('${id}')">🔎 詳しく見る</button>
+                <button type="button" class="popup-detail-btn" onclick="scrollToCard('${id}')">🔎 詳しく</button>
               </div>
-              <a class="popup-gmap-btn" href="${getGoogleMapsUrl(item)}" target="_blank" rel="noopener noreferrer">Googleマップ ↗</a>
+              <a class="popup-gmap-btn" href="${getGoogleMapsUrl(item)}" target="_blank" rel="noopener noreferrer">📍 地図 ↗</a>
             </div>
           </div>`;
       }
