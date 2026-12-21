@@ -294,7 +294,6 @@
       border: none !important;
       box-shadow: none !important;
       overflow: visible !important;
-      position: relative;
     }
     .custom-pin.visited-pin .pin-petal-bg {
       position: absolute;
@@ -1345,6 +1344,9 @@
       height: 100%;
       filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
     }
+    .bloom-flower-marker img.bloom-pop {
+      animation: bloomPop 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
     @keyframes bloomPop {
       0% { transform: scale(0) rotate(-18deg); opacity: 0; }
       70% { transform: scale(1.18) rotate(6deg); opacity: 1; }
@@ -1800,17 +1802,30 @@
       } catch (e) {}
     }
 
+    let hasInitialFitBounds = false;
+    let lastBloomedId = null;
+
     function toggleVisited(id) {
-      if (visitedSet.has(id)) {
+      const wasVisited = visitedSet.has(id);
+      if (wasVisited) {
         visitedOrder = visitedOrder.filter(x => x !== id);
+        if (lastBloomedId === id) lastBloomedId = null;
       } else {
         visitedOrder.push(id);
+        lastBloomedId = id;
       }
-        saveVisited();
-        const popupWasOpen = !!(map && map.hasLayer && map._popup && map._popup._source === markersById[id]);
-        render(true);
-        if (popupWasOpen && markersById[id]) markersById[id].openPopup();
+      saveVisited();
+
+      if (map) {
+        map.closePopup(); // 押したら閉じる（再オープンしない）
       }
+      render(true);
+
+      // 演出は1回分だけ再生して次回再描画時に二重再生しない
+      setTimeout(() => {
+        lastBloomedId = null;
+      }, 750);
+    }
       function resetVisited() {
       if (visitedOrder.length === 0) return;
       if (!confirm('これまでのおでかけ記録と咲いた花をリセットしますか？')) return;
@@ -2406,7 +2421,7 @@ map.on('zoomend', () => {
 
       const totalVisited = visitedOrder.length;
       const flowersPerSpot =
-  zoom <= 12 ? 0 :
+  zoom <= 12 ? 3 :
   zoom <= 13 ? 4 :
   zoom <= 14 ? 8 :
   zoom <= 15 ? 10 :
@@ -2433,9 +2448,11 @@ map.on('zoomend', () => {
           const sizePx = zoom <= 12 ? 22 : (28 + Math.floor(seededRand(seedBase + 4) * 10));
           const src = getFlowerIllustrationDataUri(pIdx + k);
 
+          const popClass = pt.id === lastBloomedId ? ' class="bloom-pop"' : '';
+          const delayStyle = pt.id === lastBloomedId ? ` style="animation-delay:${k * 35}ms;"` : '';
           const flowerIcon = L.divIcon({
             className: 'bloom-flower-marker',
-            html: `<img src="${src}" alt="" />`,
+            html: `<img src="${src}" alt=""${popClass}${delayStyle} />`,
             iconSize: [sizePx, sizePx],
             iconAnchor: [sizePx / 2, sizePx / 2]
           });
@@ -2474,67 +2491,15 @@ map.on('zoomend', () => {
     // 広域表示のときだけ近い座標の特出しバナーをずらし、ズームイン時は実座標へ戻す
     function updateFeaturedOffsets() {
       if (!map || featuredMarkerRecords.length === 0) return;
-      const z = map.getZoom();
-      const isLg = z >= 14;
-      const cardSize = isLg ? 86 : 68;
-
-      // サイズをズームに合わせる
+      const isLg = map.getZoom() >= 14;
       featuredMarkerRecords.forEach(rec => {
+        rec.marker.setLatLng([rec.lat, rec.lng]);
         const el = rec.marker.getElement();
         if (el) {
           const card = el.querySelector('.kv-banner-card');
           if (card) card.classList.toggle('scale-lg', isLg);
         }
       });
-
-      // ズーム14以上は実座標に収束させる
-      if (z >= 14) {
-        featuredMarkerRecords.forEach(rec => {
-          rec.marker.setLatLng([rec.lat, rec.lng]);
-        });
-        return;
-      }
-
-      // 画面ピクセル座標上で近いもの同士を簡易クラスター化して円周方向にオフセット
-      const minDistPx = cardSize * 0.95;
-      const pts = featuredMarkerRecords.map(rec => ({
-        rec,
-        px: map.latLngToLayerPoint([rec.lat, rec.lng])
-      }));
-      const visited = new Set();
-
-      for (let i = 0; i < pts.length; i++) {
-        if (visited.has(i)) continue;
-        const group = [i];
-        visited.add(i);
-        for (let j = i + 1; j < pts.length; j++) {
-          if (visited.has(j)) continue;
-          const dx = pts[j].px.x - pts[i].px.x;
-          const dy = pts[j].px.y - pts[i].px.y;
-          if (Math.hypot(dx, dy) < minDistPx) {
-            group.push(j);
-            visited.add(j);
-          }
-        }
-        if (group.length === 1) {
-          const r = pts[i].rec;
-          r.marker.setLatLng([r.lat, r.lng]);
-        } else {
-          // 重なりグループの重心から半径 radiusPx で均等配置
-          const radiusPx = Math.max(38, cardSize * 0.58);
-          let cx = 0, cy = 0;
-          group.forEach(idx => { cx += pts[idx].px.x; cy += pts[idx].px.y; });
-          cx /= group.length;
-          cy /= group.length;
-          group.forEach((idx, k) => {
-            const angle = (2 * Math.PI * k) / group.length - Math.PI / 2;
-            const nx = cx + Math.cos(angle) * radiusPx;
-            const ny = cy + Math.sin(angle) * radiusPx;
-            const newLatLng = map.layerPointToLatLng([nx, ny]);
-            pts[idx].rec.marker.setLatLng(newLatLng);
-          });
-        }
-      }
     }
 
       function buildSpotPopupHtml(item) {
@@ -2663,9 +2628,10 @@ function renderMarkers(items, preserveMapView = false) {
         bounds.push([item.lat, item.lng]);
       });
 
-        if (bounds.length > 0 && !preserveMapView) {
+        if (bounds.length > 0 && !preserveMapView && !hasInitialFitBounds) {
           map.fitBounds(bounds, { padding: [46, 36], maxZoom: 15 });
-      }
+          hasInitialFitBounds = true;
+        }
       updateFeaturedOffsets();
     }
 
