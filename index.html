@@ -1460,9 +1460,83 @@
       .no-search { margin-left:auto; }
       .bloom-word { font-size:17px; }
     }
+    /* ヘッダー枠内の背景フラワーカーペット（訪問数に応じて1輪ずつ増えて満開になる） */
+    .bloom-word-panel {
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .bloom-bg-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .bloom-bg-flower {
+      position: absolute;
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 0.72;
+      filter: drop-shadow(0 1px 2px rgba(140, 29, 78, 0.14));
+      will-change: transform, opacity;
+    }
+    .bloom-bg-flower.just-added {
+      animation: bloomBgPop 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes bloomBgPop {
+      0% { transform: translate(-50%, -50%) scale(0) rotate(-25deg); opacity: 0; }
+      70% { transform: translate(-50%, -50%) scale(1.22) rotate(8deg); opacity: 0.85; }
+      100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 0.72; }
+    }
+    .bloom-word, .bloom-caption {
+      position: relative;
+      z-index: 1;
+    }
+    .bloom-word-panel.has-flowers .bloom-word {
+      text-shadow:
+        0 0 6px rgba(255, 255, 255, 0.95),
+        0 0 12px rgba(255, 255, 255, 0.9);
+    }
+    .bloom-word-panel.has-flowers .bloom-caption {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(2px);
+      padding: 0 7px;
+      border-radius: 999px;
+      margin-top: 1px;
+    }
+    .bloom-word-panel.full-bloom .bloom-bg-flower {
+      opacity: 0.82;
+    }
+
     /* 大きな進捗バーを省き、絞り込み操作だけ残す */
     .visit-progress-bar { padding: 9px 13px; }
     .visit-progress-left { display:none; }
+
+    /* 整理された一覧ヘッダー＋絞り込み統合ツールバー */
+    .course-bar {
+      margin-top: 14px;
+      margin-bottom: 14px;
+    }
+    .list-toolbar-card {
+      background: #fff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .list-toolbar-card .list-header {
+      margin-bottom: 10px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .list-toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
   </style>
 </head>
 <body>
@@ -1474,6 +1548,7 @@
         <img src="./images/header_logo.png" alt="Fukuoka in Bloom まちも、ひとも、オシャレに！" class="brand-logo" />
         </div>
         <div class="bloom-word-panel" id="bloomWordPanel" aria-label="Fukuoka in Bloom おでかけラリーの進捗">
+          <div class="bloom-bg-layer" id="bloomBgLayer" aria-hidden="true"></div>
           <div class="bloom-word" id="bloomWord" aria-hidden="true">Fukuoka in Bloom</div>
           <div class="bloom-caption" id="bloomCaption" aria-live="polite">行った場所を増やして文字を咲かせよう！ 0/14</div>
         </div>
@@ -1486,6 +1561,22 @@
   </header>
 
   <main>
+    <!-- Map (Top Full-Width + Floating Area Pills) -->
+    <section class="map-card full-bleed" id="mapSection">
+      <div class="map-header">
+        <span>🗺️ Fukuoka in Bloom WEBマップ</span>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span style="font-size:12px; font-weight:500;">ピンをタップしてスポットをチェック！</span>
+          <button type="button" class="map-expand-btn active" id="expandMapBtn">🗗 地図を小さくする</button>
+        </div>
+      </div>
+      <div class="map-wrapper">
+        <div class="map-floating-areas" id="mapAreaPills" aria-label="地図上のエリア切替"></div>
+        <div id="map"></div>
+        <button type="button" class="map-locate-btn" id="locateBtn" title="現在地を表示して近い順に並べ替えます">📍 現在地</button>
+      </div>
+    </section>
+
     <!-- モデルコース／ウォークラリー切替バー -->
     <section class="course-bar" aria-label="モデルコース切替">
       <div class="course-pills" id="coursePills">
@@ -1506,49 +1597,23 @@
       </div>
     </section>
 
-    <!-- Map (Top Full-Width + Floating Area Pills) -->
-    <section class="map-card full-bleed" id="mapSection">
-      <div class="map-header">
-        <span>🗺️ Fukuoka in Bloom WEBマップ</span>
-        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-          <span style="font-size:12px; font-weight:500;">ピンをタップしてスポットをチェック！</span>
-          <button type="button" class="map-expand-btn active" id="expandMapBtn">🗗 地図を小さくする</button>
-        </div>
-      </div>
-      <div class="map-wrapper">
-        <div class="map-floating-areas" id="mapAreaPills" aria-label="地図上のエリア切替"></div>
-        <div id="map"></div>
-        <button type="button" class="map-locate-btn" id="locateBtn" title="現在地を表示して近い順に並べ替えます">📍 現在地</button>
-      </div>
-    </section>
-
     <!-- Spot List -->
-    <div class="list-header" id="listSection">
-      <h2>
-        <span>スポット・施設一覧</span>
-        <span class="active-filter-badge" id="activeFilterLabel">すべて表示</span>
-      </h2>
-      <div class="list-controls">
-        <button type="button" class="sort-toggle-btn" id="sortDistBtn">📍 近い順</button>
-        <button type="button" class="today-filter-btn" id="todayOnlyBtn">📅 今日使えるのみ</button>
-        <button type="button" class="fav-filter-btn" id="favOnlyBtn">♥ お気に入り <span id="favCountBadge">0</span></button>
+    <div class="list-toolbar-card" id="listSection">
+      <div class="list-header">
+        <h2>
+          <span>スポット・施設一覧</span>
+          <span class="active-filter-badge" id="activeFilterLabel">すべて表示</span>
+        </h2>
         <span class="count-pill" id="countPill">読み込み中...</span>
       </div>
-    </div>
-    <div class="visit-progress-bar" id="visitProgressBar" aria-label="巡回進捗">
-      <div class="visit-progress-left">
-        <div class="visit-progress-title">
-          <span id="visitProgressText">🚶 おでかけ記録：0 / 10 箇所</span>
-          <span id="visitProgressPct" style="font-size:12px; color:var(--text-sub);">0%</span>
+      <div class="list-toolbar-row">
+        <div class="list-controls">
+          <button type="button" class="sort-toggle-btn" id="sortDistBtn">📍 近い順</button>
+          <button type="button" class="today-filter-btn" id="todayOnlyBtn">📅 今日使えるのみ</button>
+          <button type="button" class="fav-filter-btn" id="favOnlyBtn">♥ お気に入り <span id="favCountBadge">0</span></button>
+          <button type="button" class="visit-filter-btn" id="unvisitedOnlyBtn">まだ行ってない</button>
+          <button type="button" class="visit-filter-btn" id="visitedOnlyBtn">行ったところ</button>
         </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="visitProgressFill"></div>
-        </div>
-      </div>
-      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-        <span class="bloom-legend-chip" id="trailStatusChip">🌱 咲いた花：0輪</span>
-        <button type="button" class="visit-filter-btn" id="unvisitedOnlyBtn">まだ行ってない</button>
-        <button type="button" class="visit-filter-btn" id="visitedOnlyBtn">行ったところ</button>
         <button type="button" class="trail-reset-btn" id="resetVisitBtn" title="おでかけ記録と咲いた花をリセット">記録をリセット</button>
       </div>
     </div>
@@ -1842,7 +1907,45 @@
     const BLOOM_WORD_TEXT = 'Fukuoka in Bloom';
     const BLOOM_LETTERS_TOTAL = 14; // 空白を除いた文字数
     let lastBloomLit = null;
+    let lastBloomCount = null;
     let lastBloomFull = false;
+
+    function renderBloomBgFlowers(count, total) {
+      const layer = document.getElementById('bloomBgLayer');
+      const panel = document.getElementById('bloomWordPanel');
+      if (!layer || !panel) return;
+      panel.classList.toggle('has-flowers', count > 0);
+      if (count <= 0) {
+        layer.innerHTML = '';
+        return;
+      }
+
+      // 34か所でも80か所でも枠内がきれいに埋まるよう、totalに応じて花のサイズと配置を自動調整
+      const safeTotal = Math.max(1, total);
+      const ratio = count / safeTotal;
+      // 80か所付近なら少し小さめ(20〜26px)、34か所付近なら少し大きめ(24〜32px)
+      const baseSize = Math.max(18, Math.min(30, Math.round(36 - safeTotal * 0.16)));
+      // 満開時は少し重ねて隙間を埋める
+      const maxDraw = Math.min(count, 100);
+      const isGrow = lastBloomCount !== null && count > lastBloomCount;
+
+      let html = '';
+      for (let i = 0; i < maxDraw; i++) {
+        // ゴールデンアングル＋疑似乱数で偏りなく枠全体に散らす
+        const x = (seededRand(i * 19.3 + 7.1) * 94 + 3).toFixed(1);
+        const y = (seededRand(i * 31.7 + 13.4) * 86 + 7).toFixed(1);
+        const sizeVar = 0.85 + seededRand(i * 43.1 + 5.9) * 0.35;
+        const size = Math.round(baseSize * sizeVar * (ratio >= 1 ? 1.12 : 1));
+        const rot = Math.round(seededRand(i * 57.3 + 2.3) * 360);
+        const srcUri = getFlowerIllustrationDataUri(i);
+        const newlyAdded = isGrow && i >= lastBloomCount;
+        const cls = `bloom-bg-flower${newlyAdded ? ' just-added' : ''}`;
+        const delay = newlyAdded ? `animation-delay:${Math.min(200, (i - lastBloomCount) * 40)}ms;` : '';
+        html += `<img src="${srcUri}" alt="" class="${cls}" style="left:${x}%;top:${y}%;width:${size}px;height:${size}px;${delay}" />`;
+      }
+      layer.innerHTML = html;
+    }
+
     function updateBloomWord(count, total) {
       const wordEl = document.getElementById('bloomWord');
       const captionEl = document.getElementById('bloomCaption');
@@ -1859,16 +1962,20 @@
       }).join('');
       panel.classList.toggle('completed', lit === BLOOM_LETTERS_TOTAL);
       panel.classList.toggle('full-bloom', full);
+
+      renderBloomBgFlowers(count, total);
+
       if (full) {
-        captionEl.textContent = `🎉 まちが花でいっぱいになったよ！ ${count}/${total}か所`;
+        captionEl.textContent = `🎉 満開コンプリート！ ${count}/${total}か所`;
       } else if (lit === BLOOM_LETTERS_TOTAL) {
-        captionEl.textContent = `🌸 文字が完成！ 次はまちを満開に ${count}/${total}か所`;
+        const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+        captionEl.textContent = `🌸 文字完成！花を満開にしよう ${count}/${total}か所（${pct}%）`;
       } else {
-        captionEl.textContent = `🌱 1か所で1文字咲くよ ${count}/14文字 ・ 全${total}か所`;
+        captionEl.textContent = `🌱 1か所で1文字＆1輪開花 ${count}/${total}か所`;
       }
       const oldSpark = panel.querySelector('.bloom-spark');
       if (oldSpark) oldSpark.remove();
-      if ((lastBloomLit !== null && lit > lastBloomLit) || (full && !lastBloomFull)) {
+      if ((lastBloomLit !== null && lit > lastBloomLit) || (lastBloomCount !== null && count > lastBloomCount) || (full && !lastBloomFull)) {
         const spark = document.createElement('span');
         spark.className = 'bloom-spark';
         spark.textContent = full ? '💐✨' : '🌸';
@@ -1877,6 +1984,7 @@
         setTimeout(() => spark.remove(), 1100);
       }
       lastBloomLit = lit;
+      lastBloomCount = count;
       lastBloomFull = full;
     }
     function updateVisitProgress() {
