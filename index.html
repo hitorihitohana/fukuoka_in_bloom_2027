@@ -3831,7 +3831,7 @@ function renderMarkers(items, preserveMapView = false) {
           const inbound = isInboundShuttleRoute(props);
           return {
             color: getShuttleDefaultColor(props),
-            weight: inbound ? 2.5 : 3.5,
+            weight: inbound ? 2.0 : 2.0,
             opacity: inbound ? 0.85 : 0.9,
             dashArray: inbound ? '6, 8' : null,
             lineCap: 'round',
@@ -3843,11 +3843,11 @@ function renderMarkers(items, preserveMapView = false) {
           const inbound = isInboundShuttleRoute(props);
           const baseStyle = {
             color: getShuttleDefaultColor(props),
-            weight: inbound ? 2.5 : 3.5,
+            weight: inbound ? 2.0 : 2.0,
             opacity: inbound ? 0.85 : 0.9,
             dashArray: inbound ? '6, 8' : null
           };
-          const dirLabel = inbound ? '復路（破線）' : '往路（実線）';
+          const dirLabel = inbound ? '復路（破線）' : '往路（実/線）';
           const name = props.name || props.id || 'シャトルバス走行ルート';
           layer.bindPopup(
             `<div style="font-family:'Noto Sans JP',sans-serif;font-size:12px;">
