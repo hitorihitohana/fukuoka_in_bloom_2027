@@ -1571,9 +1571,86 @@
       white-space: nowrap;
     }
     .course-timeline-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 960px) {
+      .course-timeline-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    }
+    @media (max-width: 640px) {
+      .course-timeline-list { grid-template-columns: 1fr; gap: 12px; }
+    }
+    .course-step-card {
+      position: relative;
       display: flex;
       flex-direction: column;
-      gap: 0;
+      min-width: 0;
+    }
+    .course-step-card .course-step-num {
+      position: absolute;
+      top: -10px;
+      left: -8px;
+      z-index: 5;
+      width: 28px;
+      height: 28px;
+      font-size: 13px;
+    }
+    .course-step-card .spot-card {
+      flex: 1;
+      height: 100%;
+    }
+    .course-step-move-tag {
+      margin-top: 7px;
+      padding: 6px 10px;
+      background: #FFF9F2;
+      border: 1px dashed #E5C8A0;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #7A4E10;
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .course-route-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .course-route-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-decoration: none;
+      border: 1px solid #1A73E8;
+      color: #1A73E8;
+      background: #FFFFFF;
+      transition: all 0.15s ease;
+    }
+    .course-route-link:hover {
+      background: #1A73E8;
+      color: #FFFFFF;
+    }
+    .course-route-link.walk {
+      border-color: #4F7D34;
+      color: #3B5F26;
+    }
+    .course-route-link.walk:hover {
+      background: #4F7D34;
+      color: #FFFFFF;
+    }
+    /* 通常時は「＋ マイコースに追加」を非表示。マイコース作成モード時だけ表示 */
+    .course-add-btn {
+      display: none;
+    }
+    body.mycourse-mode .course-add-btn {
+      display: block;
     }
     .course-step-row {
       display: grid;
@@ -2785,6 +2862,50 @@ map.on('zoomend', () => {
       return (selectedCourse !== 'none' && MODEL_COURSES[selectedCourse]) ? MODEL_COURSES[selectedCourse] : null;
     }
 
+    function estimateMoveHint(fromItem, toItem) {
+      if (!fromItem || !toItem) return '';
+      if (fromItem.lat === null || fromItem.lng === null || toItem.lat === null || toItem.lng === null) {
+        return '🚗 お車・公共交通機関で移動';
+      }
+      const km = calcDistanceKm(fromItem.lat, fromItem.lng, toItem.lat, toItem.lng);
+      const walkMin = Math.max(1, Math.round((km * 1.25) / 0.08)); // 分速80m・迂回係数1.25
+      if (km < 0.65) {
+        return `🚶 徒歩 約${walkMin}分`;
+      } else if (km < 1.8) {
+        return `🚶 徒歩 約${walkMin}分 / 🚌 バスも便利`;
+      } else {
+        return `🚌 シャトルバス / 🚇 地下鉄・西鉄バスで移動（約${km.toFixed(1)}km）`;
+      }
+    }
+
+    function getGoogleDirectionsUrl(fromItem, toItem, travelmode = 'transit') {
+      if (!fromItem || !toItem) return '';
+      const hasFromCoords = fromItem.lat !== null && fromItem.lng !== null && !isNaN(fromItem.lat) && !isNaN(fromItem.lng);
+      const hasToCoords = toItem.lat !== null && toItem.lng !== null && !isNaN(toItem.lat) && !isNaN(toItem.lng);
+      const origin = hasFromCoords
+        ? `${fromItem.lat},${fromItem.lng}`
+        : [fromItem.name, fromItem.location_detail].filter(Boolean).join(' ');
+      const destination = hasToCoords
+        ? `${toItem.lat},${toItem.lng}`
+        : [toItem.name, toItem.location_detail].filter(Boolean).join(' ');
+      const mode = encodeURIComponent(travelmode);
+      return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}&travelmode=${mode}`;
+    }
+
+    function getCourseFullDirectionsUrl(stopItems) {
+      if (!Array.isArray(stopItems) || stopItems.length < 2) return '';
+      const toEndpoint = item => {
+        const hasCoords = item.lat !== null && item.lng !== null && !isNaN(item.lat) && !isNaN(item.lng);
+        return hasCoords ? `${item.lat},${item.lng}` : [item.name, item.location_detail].filter(Boolean).join(' ');
+      };
+      const origin = toEndpoint(stopItems[0]);
+      const destination = toEndpoint(stopItems[stopItems.length - 1]);
+      const waypoints = stopItems.slice(1, -1).map(toEndpoint).filter(Boolean).join('|');
+      let url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}&travelmode=transit`;
+      if (waypoints) url += `&waypoints=${encodeURIComponent(waypoints)}`;
+      return url;
+    }
+
     function renderCourseTimeline(course) {
       const sec = document.getElementById('courseTimelineSection');
       const titleEl = document.getElementById('courseTimelineTitle');
@@ -2796,10 +2917,12 @@ map.on('zoomend', () => {
 
       if (!course) {
         sec.classList.remove('open');
+        document.body.classList.remove('mycourse-mode');
         listEl.innerHTML = '';
         return;
       }
       sec.classList.add('open');
+      document.body.classList.toggle('mycourse-mode', selectedCourse === 'custom');
 
       const stopItems = course.stops
         .map(id => SAMPLE_ITEMS.find(i => i.id === id))
@@ -2821,7 +2944,9 @@ map.on('zoomend', () => {
           ? `Fukuoka in Bloomで私だけのマイコース（${stopItems.length}か所）を作りました🌸`
           : `Fukuoka in Bloomの「${course.name}」で春の花めぐり！🌸`;
         const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
+        const fullDirUrl = getCourseFullDirectionsUrl(stopItems);
         shareEl.innerHTML = `
+          ${fullDirUrl ? `<a class="course-share-btn" href="${fullDirUrl}" target="_blank" rel="noopener noreferrer">🗺️ 全体ルート↗</a>` : ''}
           ${selectedCourse === 'custom' && customCourseStops.length > 0 ? `<button type="button" class="course-share-btn clear" onclick="clearCustomCourse()">クリア</button>` : ''}
           <button type="button" class="course-share-btn" onclick="copyCourseShareUrl()">🔗 リンクをコピー</button>
           <a class="course-share-btn primary" href="${xUrl}" target="_blank" rel="noopener noreferrer">𝕏 でシェア</a>
@@ -2836,23 +2961,27 @@ map.on('zoomend', () => {
       listEl.innerHTML = stopItems.map((item, idx) => {
         const isLast = idx === stopItems.length - 1;
         const done = visitedSet.has(item.id);
-        const moveText = (course.moves && course.moves[idx])
-          ? course.moves[idx]
-          : (selectedCourse === 'custom' ? '🚶 徒歩・🚌 シャトルバス・🚇 地下鉄・西鉄バスで移動' : '');
-        const moveHtml = (!isLast && moveText)
-          ? `<div class="course-move-hint">↓ ${escapeHtml(moveText)}</div>`
+        const nextItem = !isLast ? stopItems[idx + 1] : null;
+        const moveText = !isLast
+          ? ((course.moves && course.moves[idx]) ? course.moves[idx] : estimateMoveHint(item, nextItem))
+          : '';
+        const transitUrl = nextItem ? getGoogleDirectionsUrl(item, nextItem, 'transit') : '';
+        const walkUrl = nextItem ? getGoogleDirectionsUrl(item, nextItem, 'walking') : '';
+        const moveHtml = moveText
+          ? `<div class="course-step-move-tag">
+               <div>次へ → ${escapeHtml(moveText)}</div>
+               <div class="course-route-links">
+                 <a class="course-route-link" href="${transitUrl}" target="_blank" rel="noopener noreferrer">🚌 乗換ルート↗</a>
+                 <a class="course-route-link walk" href="${walkUrl}" target="_blank" rel="noopener noreferrer">🚶 徒歩ルート↗</a>
+               </div>
+             </div>`
           : '';
         return `
-          <div class="course-step-row">
-            <div class="course-step-num-col">
-              <div class="course-step-num ${done ? 'done' : ''}">${done ? '✓' : idx + 1}</div>
-              ${isLast ? '' : '<div class="course-step-line"></div>'}
-            </div>
-            <div class="course-step-card-wrap">
-              ${buildCardHtml(item, true)}
-            </div>
+          <div class="course-step-card">
+            <div class="course-step-num ${done ? 'done' : ''}">${done ? '✓' : idx + 1}</div>
+            ${buildCardHtml(item, true)}
+            ${moveHtml}
           </div>
-          ${moveHtml}
         `;
       }).join('');
     }
@@ -3339,23 +3468,43 @@ function renderMarkers(items, preserveMapView = false) {
     });
     document.getElementById('resetVisitBtn').addEventListener('click', resetVisited);
 
-    document.querySelectorAll('#coursePills .course-pill').forEach(btn => {
-      btn.addEventListener('click', () => {
-        selectedCourse = btn.dataset.course;
-        document.querySelectorAll('#coursePills .course-pill').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        render();
-        const activeC = getActiveCourseData(); if (activeC && activeC.stops.length > 0) {
-          const pts = activeC.stops
-            .map(id => SAMPLE_ITEMS.find(i => i.id === id))
-            .filter(it => it && it.lat !== null && it.lng !== null)
-            .map(it => [it.lat, it.lng]);
-          if (pts.length > 0) {
-            map.fitBounds(pts, { padding: [56, 46], maxZoom: 15 });
+    function bindCoursePills() {
+      document.querySelectorAll('#coursePills .course-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedCourse = btn.dataset.course;
+          document.querySelectorAll('#coursePills .course-pill').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          render();
+          const activeC = getActiveCourseData();
+          if (activeC && activeC.stops.length > 0) {
+            const pts = activeC.stops
+              .map(id => SAMPLE_ITEMS.find(i => i.id === id))
+              .filter(it => it && it.lat !== null && it.lng !== null)
+              .map(it => [it.lat, it.lng]);
+            if (pts.length > 0) {
+              map.fitBounds(pts, { padding: [56, 46], maxZoom: 15 });
+            }
           }
-        }
+        });
       });
-    });
+    }
+
+    function renderCoursePills() {
+      const container = document.getElementById('coursePills');
+      if (!container) return;
+      const entries = Object.entries(MODEL_COURSES);
+      container.innerHTML =
+        `<span style="font-size:12px; font-weight:800; color:var(--text-sub); margin-right:2px;">コース：</span>` +
+        `<button type="button" class="course-pill ${selectedCourse === 'none' ? 'active' : ''}" data-course="none">コースなし</button>` +
+        entries.map(([key, c]) => {
+          const label = c.pillLabel || `${c.name}${c.duration ? `（${c.duration}）` : ''}`;
+          return `<button type="button" class="course-pill ${selectedCourse === key ? 'active' : ''}" data-course="${escapeHtml(key)}">${escapeHtml(label)}</button>`;
+        }).join('') +
+        `<button type="button" class="course-pill ${selectedCourse === 'custom' ? 'active' : ''}" data-course="custom">✨ マイコースをつくる <span id="customCourseCount">(${customCourseStops.length})</span></button>`;
+      bindCoursePills();
+    }
+
+    bindCoursePills();
 
     document.getElementById('expandMapBtn').addEventListener('click', () => {
       const card = document.getElementById('mapSection');
@@ -3537,6 +3686,68 @@ function renderMarkers(items, preserveMapView = false) {
       }
     }
 
+    // ============================================================
+    // モデルコースCSV（./courses.csv & ./course_stops.csv）自動読み込み
+    // ============================================================
+    const COURSES_CSV_URL = './courses.csv';
+    const COURSE_STOPS_CSV_URL = './course_stops.csv';
+
+    async function loadCoursesFromCsv() {
+      try {
+        const [cRes, sRes] = await Promise.all([
+          fetch(COURSES_CSV_URL, { cache: 'no-store' }),
+          fetch(COURSE_STOPS_CSV_URL, { cache: 'no-store' })
+        ]);
+        if (!cRes.ok || !sRes.ok) return;
+        const [cText, sText] = await Promise.all([cRes.text(), sRes.text()]);
+        const courseRows = parseCsvText(cText).filter(r => r.course_id && r.name);
+        const stopRows = parseCsvText(sText).filter(r => r.course_id && r.spot_id);
+        if (courseRows.length === 0) return;
+
+        courseRows.sort((a, b) => (Number(a.sort_order) || 999) - (Number(b.sort_order) || 999));
+
+        const nextCourses = {};
+        courseRows.forEach(r => {
+          const cid = r.course_id.trim();
+          const stopsForCourse = stopRows
+            .filter(s => s.course_id.trim() === cid)
+            .sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
+          const passes = String(r.passes || '')
+            .split('|')
+            .map(p => p.trim())
+            .filter(Boolean);
+          nextCourses[cid] = {
+            name: r.name.trim(),
+            pillLabel: r.name.trim(),
+            duration: (r.duration || '').trim(),
+            color: (r.color || '#2E7D32').trim(),
+            desc: (r.desc || '').trim(),
+            passes,
+            stops: stopsForCourse.map(s => s.spot_id.trim()),
+            moves: stopsForCourse.map(s => (s.move_hint || '').trim())
+          };
+        });
+
+        // MODEL_COURSES を差し替え
+        Object.keys(MODEL_COURSES).forEach(k => delete MODEL_COURSES[k]);
+        Object.assign(MODEL_COURSES, nextCourses);
+
+        // URLパラメータの course 指定を再評価
+        const params = new URLSearchParams(window.location.search);
+        const urlCourse = params.get('course');
+        if (urlCourse && MODEL_COURSES[urlCourse]) {
+          selectedCourse = urlCourse;
+        } else if (selectedCourse !== 'none' && selectedCourse !== 'custom' && !MODEL_COURSES[selectedCourse]) {
+          selectedCourse = 'none';
+        }
+
+        renderCoursePills();
+        render();
+      } catch (e) {
+        // file:// 直開きやオフライン時は組み込み MODEL_COURSES を維持
+      }
+    }
+
     SAMPLE_ITEMS.forEach(item => { item.area = normalizeArea(item.area); });
     saveCustomCourse();
     (() => {
@@ -3555,6 +3766,7 @@ function renderMarkers(items, preserveMapView = false) {
     render();
     loadBenefitsFromCsv();
     loadPickupFromCsv();
+    loadCoursesFromCsv();
   </script>
 </body>
 </html>
