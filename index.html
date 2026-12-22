@@ -3847,7 +3847,7 @@ function renderMarkers(items, preserveMapView = false) {
             opacity: inbound ? 0.85 : 0.9,
             dashArray: inbound ? '6, 8' : null
           };
-          const dirLabel = inbound ? '復路（破線）' : '往路（実/線）';
+          const dirLabel = inbound ? '' : '';
           const name = props.name || props.id || 'シャトルバス走行ルート';
           layer.bindPopup(
             `<div style="font-family:'Noto Sans JP',sans-serif;font-size:12px;">
