@@ -1508,6 +1508,203 @@
       opacity: 0.82;
     }
 
+    /* コース専用タイムライン & 一日乗車券ガイド & マイコース作成 */
+    .course-timeline-section {
+      display: none;
+      background: #FFFFFF;
+      border: 2px solid rgba(79, 125, 52, 0.28);
+      border-radius: var(--radius-lg);
+      padding: 18px 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .course-timeline-section.open { display: block; }
+    .course-timeline-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border-light);
+    }
+    .course-timeline-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--green-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .course-timeline-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 3px;
+    }
+    .transit-pass-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: #F4F8F2;
+      border: 1px solid #D5E4CD;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 14px;
+      font-size: 11.5px;
+      color: #2E5423;
+      font-weight: 600;
+    }
+    .pass-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: #FFFFFF;
+      border: 1px solid #C6DAC0;
+      color: #2E5423;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .course-timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .course-step-row {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .course-step-num-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .course-step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--green-main);
+      color: #FFFFFF;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    }
+    .course-step-num.done {
+      background: var(--ffs-magenta);
+    }
+    .course-step-line {
+      width: 2px;
+      flex: 1;
+      background: repeating-linear-gradient(
+        to bottom,
+        #9EBD8B 0,
+        #9EBD8B 5px,
+        transparent 5px,
+        transparent 10px
+      );
+      min-height: 16px;
+      margin: 4px 0;
+    }
+    .course-step-card-wrap {
+      padding-bottom: 4px;
+      min-width: 0;
+    }
+    .course-step-card-wrap .spot-card {
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .course-move-hint {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 6px 0 12px 46px;
+      padding: 6px 12px;
+      background: #FFF9F2;
+      border: 1px dashed #E5C8A0;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #7A4E10;
+      width: fit-content;
+      max-width: calc(100% - 46px);
+    }
+    .course-step-remove {
+      background: none;
+      border: 1px solid #E5B4C6;
+      color: #A8285E;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      margin-left: auto;
+    }
+    .course-share-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .course-share-btn {
+      border: 1px solid var(--green-main);
+      background: #FFFFFF;
+      color: var(--green-dark);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .course-share-btn.primary {
+      background: #111111;
+      border-color: #111111;
+      color: #FFFFFF;
+    }
+    .course-share-btn.clear {
+      border-color: #E0D8DC;
+      color: var(--text-sub);
+    }
+    .course-add-btn {
+      border: 1px dashed var(--green-main);
+      background: #F4F8F2;
+      color: var(--green-dark);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 5px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 6px;
+      transition: all 0.15s ease;
+    }
+    .course-add-btn.added {
+      background: var(--green-main);
+      border-style: solid;
+      color: #FFFFFF;
+    }
+    @media (max-width: 640px) {
+      .course-timeline-section { padding: 14px 12px; }
+      .course-move-hint { margin-left: 38px; font-size: 11px; }
+      .course-step-row { grid-template-columns: 28px 1fr; gap: 8px; }
+      .course-step-num { width: 26px; height: 26px; font-size: 12px; }
+    }
+
     /* 大きな進捗バーを省き、絞り込み操作だけ残す */
     .visit-progress-bar { padding: 9px 13px; }
     .visit-progress-left { display:none; }
@@ -1545,7 +1742,7 @@
   <header>
     <div class="header-inner">
 <div class="brand">
-        <img src="./images/header_logo.webp" alt="Fukuoka in Bloom まちも、ひとも、オシャレに！" class="brand-logo" />
+        <img src="./images/header_logo.png" alt="Fukuoka in Bloom まちも、ひとも、オシャレに！" class="brand-logo" />
         </div>
         <div class="bloom-word-panel" id="bloomWordPanel" aria-label="Fukuoka in Bloom おでかけラリーの進捗">
           <div class="bloom-bg-layer" id="bloomBgLayer" aria-hidden="true"></div>
@@ -1582,8 +1779,11 @@
       <div class="course-pills" id="coursePills">
         <span style="font-size:12px; font-weight:800; color:var(--text-sub); margin-right:2px;">コース：</span>
         <button type="button" class="course-pill active" data-course="none">コースなし</button>
-        <button type="button" class="course-pill" data-course="royal">🌿 王道・春風コース（約90分）</button>
-        <button type="button" class="course-pill" data-course="cafe">☕ 浄水・カフェ優待コース（約60分）</button>
+        <button type="button" class="course-pill" data-course="grand">🚃 まち全体満喫（約120分）</button>
+        <button type="button" class="course-pill" data-course="hakata">🚶 博多駅→サテライト（約45分）</button>
+        <button type="button" class="course-pill" data-course="josui">🚇 薬院大通→浄水通り→FFS（約50分）</button>
+        <button type="button" class="course-pill" data-course="cafe">☕ 浄水・カフェ優待（約60分）</button>
+        <button type="button" class="course-pill" data-course="custom">✨ マイコースをつくる <span id="customCourseCount">(0)</span></button>
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <span class="course-legend-line"><span class="dot" style="background:var(--pink-accent)"></span>まちなか花装飾</span>
@@ -1595,6 +1795,25 @@
         <span class="course-legend-line">🌸 訪問で開花</span>
         <span class="course-info-chip" id="courseInfoChip" style="display:none;"></span>
       </div>
+    </section>
+
+    <!-- コース選択時だけ表示されるタイムライン -->
+    <section class="course-timeline-section" id="courseTimelineSection" aria-label="コースのまわり方タイムライン">
+      <div class="course-timeline-header">
+        <div>
+          <div class="course-timeline-title" id="courseTimelineTitle">コース</div>
+          <div class="course-timeline-sub" id="courseTimelineSub"></div>
+        </div>
+        <div class="course-share-actions" id="courseShareActions"></div>
+      </div>
+      <div class="transit-pass-bar" id="transitPassBar">
+        <span>🎫 おすすめの回り方：</span>
+        <span class="pass-badge">🚌 シャトルバス</span>
+        <span class="pass-badge">🚇 地下鉄一日乗車券</span>
+        <span class="pass-badge">🚌 西鉄バス1日フリー</span>
+        <span style="margin-left:auto; font-weight:600; color:#4A6B3E;">各カードに「行ったよ！」でコース達成が進みます</span>
+      </div>
+      <div class="course-timeline-list" id="courseTimelineList"></div>
     </section>
 
     <!-- Spot List -->
@@ -1811,21 +2030,129 @@
     let showBaseOnMap = true;
 
     const MODEL_COURSES = {
-      royal: {
-        name: '王道・春風コース',
-        duration: '約90分',
+      grand: {
+        name: 'まち全体満喫コース',
+        duration: '約120分',
         color: '#2E7D32',
-        stops: ['F-02', 'S-01', 'V-01', 'F-01', 'S-03']
+        desc: '博多・天神・浄水通り・植物園を一日乗車券やシャトルバスでぐるっと回る王道ルート。',
+        passes: ['🚌 シャトルバス', '🚇 地下鉄一日乗車券', '🚌 西鉄バス1日フリー'],
+        stops: ['F-02', 'S-01', 'V-01', 'F-01', 'B-01', 'M-01'],
+        moves: [
+          '🚶 徒歩約3分で博多駅筑紫口シャトルバス乗り場へ',
+          '🚌 シャトルバス または 🚇 地下鉄（博多→天神）で移動',
+          '🚶 徒歩約5分で渡辺通り沿いのウィンドウ装飾へ',
+          '🚌 西鉄バス（天神→浄水通り） または 🚇 地下鉄七隈線（天神南→薬院大通）＋徒歩',
+          '🚶 浄水通りをのんびり歩いて福岡市植物園へ'
+        ]
+      },
+      hakata: {
+        name: '博多駅→サテライト徒歩コース',
+        duration: '約45分',
+        color: '#1565C0',
+        desc: '博多駅に着いたら歩いて花装飾とサテライト会場（市役所ふれあい広場）をめぐるお散歩ルート。',
+        passes: ['🚶 徒歩メイン', '🚇 帰りは地下鉄一日乗車券も便利'],
+        stops: ['F-02', 'B-02', 'V-01', 'F-01'],
+        moves: [
+          '🚶 大博通り〜天神方面へ徒歩（または西鉄バス100円区間）で移動',
+          '🚶 徒歩約3分で市役所西側ふれあい広場へ',
+          '🚶 徒歩約4分で天神のウィンドウ装飾へ'
+        ]
+      },
+      josui: {
+        name: '薬院大通→浄水通り→FFSコース',
+        duration: '約50分',
+        color: '#AD1457',
+        desc: '地下鉄薬院大通駅から浄水通りのおしゃれな店頭花装飾とカフェを楽しみながらメイン会場へ向かうルート。',
+        passes: ['🚇 地下鉄一日乗車券（薬院大通駅下車）', '🚶 浄水通りを徒歩'],
+        stops: ['F-06', 'B-01', 'M-01'],
+        moves: [
+          '🚶 浄水通り沿いを徒歩約3分（カフェでひと息）',
+          '🚶 坂道をのんびり徒歩約8分で福岡市植物園（FFSメイン会場）へ'
+        ]
       },
       cafe: {
         name: '浄水・カフェ優待コース',
         duration: '約60分',
-        color: '#1565C0',
-        stops: ['F-06', 'B-01', 'S-03']
+        color: '#6A3E99',
+        desc: '花装飾とチケット優待カフェをゆっくり楽しんでシャトルバスで戻るリラックスコース。',
+        passes: ['🚌 シャトルバス', '🚇 地下鉄一日乗車券'],
+        stops: ['F-06', 'B-01', 'S-03'],
+        moves: [
+          '🚶 徒歩約3分でボタニカルカフェへ',
+          '🚶 徒歩約6分で福岡市植物園シャトルバス乗り場へ'
+        ]
       }
     };
+    const CUSTOM_COURSE_STORAGE_KEY = 'fukuoka_in_bloom_mycourse_v1';
+    let customCourseStops = loadCustomCourse();
     let selectedCourse = 'none';
     let courseLayerGroup;
+
+    function loadCustomCourse() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const shared = params.get('mycourse');
+        if (shared) {
+          return shared.split(',').map(s => s.trim()).filter(Boolean);
+        }
+        const raw = localStorage.getItem(CUSTOM_COURSE_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCustomCourse() {
+      try {
+        localStorage.setItem(CUSTOM_COURSE_STORAGE_KEY, JSON.stringify(customCourseStops));
+      } catch (e) {}
+      const cntEl = document.getElementById('customCourseCount');
+      if (cntEl) cntEl.textContent = `(${customCourseStops.length})`;
+    }
+
+    function toggleCustomCourseStop(id) {
+      const idx = customCourseStops.indexOf(id);
+      if (idx >= 0) {
+        customCourseStops.splice(idx, 1);
+      } else {
+        customCourseStops.push(id);
+      }
+      saveCustomCourse();
+      render(true);
+    }
+
+    function clearCustomCourse() {
+      if (customCourseStops.length === 0) return;
+      if (!confirm('マイコースのスポットをすべて外しますか？')) return;
+      customCourseStops = [];
+      saveCustomCourse();
+      render(true);
+    }
+
+    function getCurrentCourseShareUrl() {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('mycourse');
+      if (selectedCourse === 'custom' && customCourseStops.length > 0) {
+        url.searchParams.set('mycourse', customCourseStops.join(','));
+      } else if (selectedCourse !== 'none') {
+        url.searchParams.set('course', selectedCourse);
+      }
+      return url.toString();
+    }
+
+    function copyCourseShareUrl() {
+      const shareUrl = getCurrentCourseShareUrl();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(() => {
+          alert('コースの共有リンクをコピーしました！SNSやLINEでシェアできます🌸');
+        }).catch(() => {
+          prompt('こちらのURLをコピーしてシェアしてください：', shareUrl);
+        });
+      } else {
+        prompt('こちらのURLをコピーしてシェアしてください：', shareUrl);
+      }
+    }
 
     let selectedCat = 'all';
     let selectedArea = 'すべて';
@@ -2443,26 +2770,113 @@ map.on('zoomend', () => {
       return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
     }
 
-    function renderModelCourse() {
-      courseLayerGroup.clearLayers();
-      const infoChip = document.getElementById('courseInfoChip');
-      if (selectedCourse === 'none' || !MODEL_COURSES[selectedCourse]) {
-        if (infoChip) infoChip.style.display = 'none';
+    function getActiveCourseData() {
+      if (selectedCourse === 'custom') {
+        return {
+          name: '✨ マイコース',
+          duration: `${customCourseStops.length}か所`,
+          color: '#D13F7B',
+          desc: '各カードの「＋マイコースに追加」ボタンで好きな順番にカスタマイズできます。SNSでシェアしよう！',
+          passes: ['🚌 シャトルバス', '🚇 地下鉄一日乗車券', '🚌 西鉄バス1日フリー'],
+          stops: customCourseStops,
+          moves: []
+        };
+      }
+      return (selectedCourse !== 'none' && MODEL_COURSES[selectedCourse]) ? MODEL_COURSES[selectedCourse] : null;
+    }
+
+    function renderCourseTimeline(course) {
+      const sec = document.getElementById('courseTimelineSection');
+      const titleEl = document.getElementById('courseTimelineTitle');
+      const subEl = document.getElementById('courseTimelineSub');
+      const listEl = document.getElementById('courseTimelineList');
+      const shareEl = document.getElementById('courseShareActions');
+      const passEl = document.getElementById('transitPassBar');
+      if (!sec || !titleEl || !listEl) return;
+
+      if (!course) {
+        sec.classList.remove('open');
+        listEl.innerHTML = '';
+        return;
+      }
+      sec.classList.add('open');
+
+      const stopItems = course.stops
+        .map(id => SAMPLE_ITEMS.find(i => i.id === id))
+        .filter(Boolean);
+      const doneCount = course.stops.filter(id => visitedSet.has(id)).length;
+
+      titleEl.innerHTML = `${escapeHtml(course.name)} <span class="count-pill">${escapeHtml(course.duration)} / 達成 ${doneCount}/${course.stops.length}</span>`;
+      if (subEl) subEl.textContent = course.desc || '';
+
+      if (passEl && Array.isArray(course.passes)) {
+        passEl.innerHTML = `<span>🎫 おすすめ移動：</span>`
+          + course.passes.map(p => `<span class="pass-badge">${escapeHtml(p)}</span>`).join('')
+          + `<span style="margin-left:auto; font-weight:600; color:#4A6B3E;">「行ったよ！」で達成が進みます</span>`;
+      }
+
+      if (shareEl) {
+        const shareUrl = getCurrentCourseShareUrl();
+        const shareText = selectedCourse === 'custom'
+          ? `Fukuoka in Bloomで私だけのマイコース（${stopItems.length}か所）を作りました🌸`
+          : `Fukuoka in Bloomの「${course.name}」で春の花めぐり！🌸`;
+        const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
+        shareEl.innerHTML = `
+          ${selectedCourse === 'custom' && customCourseStops.length > 0 ? `<button type="button" class="course-share-btn clear" onclick="clearCustomCourse()">クリア</button>` : ''}
+          <button type="button" class="course-share-btn" onclick="copyCourseShareUrl()">🔗 リンクをコピー</button>
+          <a class="course-share-btn primary" href="${xUrl}" target="_blank" rel="noopener noreferrer">𝕏 でシェア</a>
+        `;
+      }
+
+      if (stopItems.length === 0) {
+        listEl.innerHTML = `<div class="state-msg">まだスポットが選ばれていません。下のスポット一覧にある <strong>「＋ マイコースに追加」</strong> ボタンを押すと、あなただけの回り方タイムラインが完成します！</div>`;
         return;
       }
 
-      const course = MODEL_COURSES[selectedCourse];
+      listEl.innerHTML = stopItems.map((item, idx) => {
+        const isLast = idx === stopItems.length - 1;
+        const done = visitedSet.has(item.id);
+        const moveText = (course.moves && course.moves[idx])
+          ? course.moves[idx]
+          : (selectedCourse === 'custom' ? '🚶 徒歩・🚌 シャトルバス・🚇 地下鉄・西鉄バスで移動' : '');
+        const moveHtml = (!isLast && moveText)
+          ? `<div class="course-move-hint">↓ ${escapeHtml(moveText)}</div>`
+          : '';
+        return `
+          <div class="course-step-row">
+            <div class="course-step-num-col">
+              <div class="course-step-num ${done ? 'done' : ''}">${done ? '✓' : idx + 1}</div>
+              ${isLast ? '' : '<div class="course-step-line"></div>'}
+            </div>
+            <div class="course-step-card-wrap">
+              ${buildCardHtml(item, true)}
+            </div>
+          </div>
+          ${moveHtml}
+        `;
+      }).join('');
+    }
+
+    function renderModelCourse() {
+      courseLayerGroup.clearLayers();
+      const infoChip = document.getElementById('courseInfoChip');
+      const course = getActiveCourseData();
+      if (!course) {
+        if (infoChip) infoChip.style.display = 'none';
+        renderCourseTimeline(null);
+        return;
+      }
+
       const stopItems = course.stops
         .map(id => SAMPLE_ITEMS.find(i => i.id === id))
         .filter(item => item && item.lat !== null && item.lng !== null && !isNaN(item.lat) && !isNaN(item.lng));
 
       if (stopItems.length >= 2) {
         const latlngs = stopItems.map(p => [p.lat, p.lng]);
-        // ガイド用の淡い破線（これから歩く推奨ルート）
         L.polyline(latlngs, {
           color: course.color,
           weight: 5,
-          opacity: 0.6,
+          opacity: 0.65,
           dashArray: '8, 9',
           lineCap: 'round',
           lineJoin: 'round',
@@ -2470,14 +2884,14 @@ map.on('zoomend', () => {
         }).addTo(courseLayerGroup);
       }
 
-      // コース達成状況の表示
       const doneCount = course.stops.filter(id => visitedSet.has(id)).length;
       if (infoChip) {
         infoChip.style.display = 'inline-flex';
-        infoChip.textContent = doneCount === course.stops.length
+        infoChip.textContent = (course.stops.length > 0 && doneCount === course.stops.length)
           ? `🎉 ${course.name} 完走！ ${doneCount}/${course.stops.length}`
           : `${course.name}（${course.duration}）：達成 ${doneCount}/${course.stops.length}`;
       }
+      renderCourseTimeline(course);
     }
 
     function seededRand(seed) {
@@ -2743,7 +3157,7 @@ function renderMarkers(items, preserveMapView = false) {
       updateFeaturedOffsets();
     }
 
-    function buildCardHtml(item) {
+    function buildCardHtml(item, inTimeline = false) {
         const isFlowerReady = item.category === 'flower' && item.status !== 'published';
         const hasCoords = item.lat !== null && item.lng !== null && !isNaN(item.lat) && !isNaN(item.lng);
 
@@ -2807,6 +3221,10 @@ function renderMarkers(items, preserveMapView = false) {
                     : `<span class="no-map-note">市外エリア</span>`}
                   <a class="gmap-link-btn" href="${getGoogleMapsUrl(item)}" target="_blank" rel="noopener noreferrer">Googleマップ↗</a>
                 </div>
+                ${(() => {
+                  const inCustom = customCourseStops.includes(item.id);
+                  return `<button type="button" class="course-add-btn ${inCustom ? 'added' : ''}" onclick="toggleCustomCourseStop('${escapeHtml(item.id)}')">${inCustom ? '✓ マイコースから外す' : '＋ マイコースに追加'}</button>`;
+                })()}
               </div>
             </div>
           </article>
@@ -2927,8 +3345,8 @@ function renderMarkers(items, preserveMapView = false) {
         document.querySelectorAll('#coursePills .course-pill').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         render();
-        if (selectedCourse !== 'none' && MODEL_COURSES[selectedCourse]) {
-          const pts = MODEL_COURSES[selectedCourse].stops
+        const activeC = getActiveCourseData(); if (activeC && activeC.stops.length > 0) {
+          const pts = activeC.stops
             .map(id => SAMPLE_ITEMS.find(i => i.id === id))
             .filter(it => it && it.lat !== null && it.lng !== null)
             .map(it => [it.lat, it.lng]);
@@ -3120,6 +3538,18 @@ function renderMarkers(items, preserveMapView = false) {
     }
 
     SAMPLE_ITEMS.forEach(item => { item.area = normalizeArea(item.area); });
+    saveCustomCourse();
+    (() => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('mycourse')) {
+        selectedCourse = 'custom';
+      } else if (params.get('course') && MODEL_COURSES[params.get('course')]) {
+        selectedCourse = params.get('course');
+      }
+      document.querySelectorAll('#coursePills .course-pill').forEach(b => {
+        b.classList.toggle('active', b.dataset.course === selectedCourse);
+      });
+    })();
     initMap();
     buildFilterUI();
     render();
