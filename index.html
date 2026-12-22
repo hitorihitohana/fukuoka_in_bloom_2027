@@ -402,8 +402,7 @@
     .kv-banner-card img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
-      object-position: center center;
+      object-fit: cover;
       display: block;
     }
     .kv-banner-tag {
@@ -1225,6 +1224,36 @@
       width: 18px;
       border-top: 3px solid #EC407A;
     }
+    .legend-line-outbound {
+      display: inline-block;
+      width: 18px;
+      border-top: 3.5px solid #1565C0;
+    }
+    .legend-line-inbound {
+      display: inline-block;
+      width: 18px;
+      border-top: 3px dashed #E65100;
+    }
+    .shuttle-toggle-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 999px;
+      padding: 3px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+    .shuttle-toggle-btn:hover {
+      background: rgba(255, 255, 255, 0.32);
+    }
+    .shuttle-toggle-btn.active {
+      background: #fff;
+      color: #1565C0;
+      border-color: #fff;
+    }
 
 
     .today-filter-btn {
@@ -1820,7 +1849,7 @@
   <header>
     <div class="header-inner">
 <div class="brand">
-        <img src="./images/header_logo.webp" alt="Fukuoka in Bloom まちも、ひとも、オシャレに！" class="brand-logo" />
+        <img src="./images/header_logo.png" alt="Fukuoka in Bloom まちも、ひとも、オシャレに！" class="brand-logo" />
         </div>
         <div class="bloom-word-panel" id="bloomWordPanel" aria-label="Fukuoka in Bloom おでかけラリーの進捗">
           <div class="bloom-bg-layer" id="bloomBgLayer" aria-hidden="true"></div>
@@ -1842,6 +1871,7 @@
         <span>🗺️ Fukuoka in Bloom WEBマップ</span>
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
           <span style="font-size:12px; font-weight:500;">ピンをタップしてスポットをチェック！</span>
+          <button type="button" class="shuttle-toggle-btn active" id="toggleShuttleBtn" aria-pressed="true">🚌 バスルート：ON</button>
           <button type="button" class="map-expand-btn active" id="expandMapBtn">🗗 地図を小さくする</button>
         </div>
       </div>
@@ -1870,6 +1900,8 @@
         <span class="course-legend-line"><span class="dot" style="background:var(--purple-accent)"></span>サテライト</span>
         <span class="course-legend-line"><span class="dot" style="background:var(--navy-accent)"></span>バス</span>
         <span class="course-legend-line"><span class="legend-dash-green"></span>推奨コース</span>
+        <span class="course-legend-line"><span class="legend-line-outbound"></span>─── 往路</span>
+        <span class="course-legend-line"><span class="legend-line-inbound"></span>- - - 復路</span>
         <span class="course-legend-line">🌸 訪問で開花</span>
         <span class="course-info-chip" id="courseInfoChip" style="display:none;"></span>
       </div>
@@ -2565,6 +2597,7 @@ function initMap() {
       flowerPane.style.zIndex = '450';
       flowerPane.style.pointerEvents = 'none';
 
+      shuttleLayerGroup = L.layerGroup().addTo(map);
       courseLayerGroup = L.layerGroup().addTo(map);
       trailLayerGroup = L.layerGroup([], { pane: 'flowerPane' }).addTo(map);
       markerLayerGroup = L.layerGroup().addTo(map);
@@ -3749,6 +3782,115 @@ function renderMarkers(items, preserveMapView = false) {
       }
     }
 
+    // ============================================================
+    // シャトルバス走行ルート（./shuttle_routes.geojson）読み込み・描画
+    // ============================================================
+    const SHUTTLE_ROUTES_URL = './shuttle_routes.geojson';
+    let shuttleLayerGroup;
+    let shuttleFeatures = [];
+    let showShuttleRoute = true;
+
+    function isInboundShuttleRoute(props = {}) {
+      const id = String(props.id || '').trim().toLowerCase();
+      if (id === 'ten_return' || id === 'hak_return') return true;
+      if (id === 'ten_outbound' || id === 'hak_outbound') return false;
+      const dir = String(props.direction || '').trim().toLowerCase();
+      if (dir === 'inbound' || dir === 'return') return true;
+      if (dir === 'outbound' || dir === 'go') return false;
+      const name = String(props.name || '').toLowerCase();
+      return /return|inbound|復路|戻り/.test(name);
+    }
+
+    function getShuttleDefaultColor(props = {}) {
+      if (props.color) return String(props.color).trim();
+      const id = String(props.id || '').trim().toLowerCase();
+      if (id === 'ten_outbound') return '#1565C0';
+      if (id === 'ten_return') return '#00838F';
+      if (id === 'hak_outbound') return '#C62828';
+      if (id === 'hak_return') return '#E65100';
+      return '#1E4E79';
+    }
+
+    function renderShuttleRoutes() {
+      if (!shuttleLayerGroup) return;
+      shuttleLayerGroup.clearLayers();
+      if (!showShuttleRoute || shuttleFeatures.length === 0) return;
+
+      // 往路を先に描画し、復路を上に重ねる
+      const sorted = [...shuttleFeatures].sort((a, b) => {
+        const aIn = isInboundShuttleRoute(a.properties || {}) ? 1 : 0;
+        const bIn = isInboundShuttleRoute(b.properties || {}) ? 1 : 0;
+        return aIn - bIn;
+      });
+
+      L.geoJSON({ type: 'FeatureCollection', features: sorted }, {
+        style: f => {
+          const props = f.properties || {};
+          const inbound = isInboundShuttleRoute(props);
+          return {
+            color: getShuttleDefaultColor(props),
+            weight: inbound ? 4.5 : 5.5,
+            opacity: inbound ? 0.85 : 0.9,
+            dashArray: inbound ? '6, 8' : null,
+            lineCap: 'round',
+            lineJoin: 'round'
+          };
+        },
+        onEachFeature: (f, layer) => {
+          const props = f.properties || {};
+          const inbound = isInboundShuttleRoute(props);
+          const baseStyle = {
+            color: getShuttleDefaultColor(props),
+            weight: inbound ? 4.5 : 5.5,
+            opacity: inbound ? 0.85 : 0.9,
+            dashArray: inbound ? '6, 8' : null
+          };
+          const dirLabel = inbound ? '復路（破線）' : '往路（実線）';
+          const name = props.name || props.id || 'シャトルバス走行ルート';
+          layer.bindPopup(
+            `<div style="font-family:'Noto Sans JP',sans-serif;font-size:12px;">
+              <strong>${escapeHtml(name)}</strong> <span style="color:#63585D;">[${dirLabel}]</span><br/>
+              <span style="color:#63585D;">※道路規制等により変更となる場合があります</span>
+            </div>`
+          );
+          layer.on('mouseover', () => {
+            layer.bringToFront();
+            layer.setStyle({ weight: 8, opacity: 1 });
+          });
+          layer.on('mouseout', () => {
+            layer.setStyle(baseStyle);
+          });
+          layer.on('click', () => {
+            layer.bringToFront();
+            layer.setStyle({ weight: 8, opacity: 1 });
+          });
+        }
+      }).addTo(shuttleLayerGroup);
+    }
+
+    async function loadShuttleRoutes() {
+      try {
+        const res = await fetch(SHUTTLE_ROUTES_URL, { cache: 'no-store' });
+        if (!res.ok) return;
+        const geojson = await res.json();
+        shuttleFeatures = Array.isArray(geojson.features) ? geojson.features : [];
+        renderShuttleRoutes();
+      } catch (e) {
+        // オフライン・未配置時はスキップ
+      }
+    }
+
+    const toggleShuttleBtn = document.getElementById('toggleShuttleBtn');
+    if (toggleShuttleBtn) {
+      toggleShuttleBtn.addEventListener('click', () => {
+        showShuttleRoute = !showShuttleRoute;
+        toggleShuttleBtn.classList.toggle('active', showShuttleRoute);
+        toggleShuttleBtn.setAttribute('aria-pressed', String(showShuttleRoute));
+        toggleShuttleBtn.textContent = showShuttleRoute ? '🚌 バスルート：ON' : '🚌 バスルート：OFF';
+        renderShuttleRoutes();
+      });
+    }
+
     SAMPLE_ITEMS.forEach(item => { item.area = normalizeArea(item.area); });
     saveCustomCourse();
     (() => {
@@ -3768,6 +3910,7 @@ function renderMarkers(items, preserveMapView = false) {
     loadBenefitsFromCsv();
     loadPickupFromCsv();
     loadCoursesFromCsv();
+    loadShuttleRoutes();
   </script>
 </body>
 </html>
