@@ -84,7 +84,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
     }
     .brand {
       display: flex;
@@ -140,77 +140,6 @@
       cursor: pointer;
     }
 
-    /* Hero */
-    .hero {
-      position: relative;
-      z-index: 1;
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 20px 20px 14px;
-    }
-    .hero-card {
-      background: linear-gradient(135deg, #D13F7B 0%, #B82E68 58%, #A8285E 100%);
-      color: #FFFFFF;
-      border: none;
-      border-radius: var(--radius-lg);
-      padding: 26px 26px 22px;
-      box-shadow: var(--shadow-md);
-      text-align: center;
-    }
-    .hero-kicker {
-      display: inline-block;
-      background: rgba(255, 255, 255, 0.2);
-      color: #FFFFFF;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      padding: 4px 14px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-    }
-    .hero h1 {
-      font-size: clamp(20px, 3.2vw, 28px);
-      font-weight: 800;
-      line-height: 1.38;
-      margin-bottom: 8px;
-      letter-spacing: 0.03em;
-      color: #FFFFFF;
-    }
-    .hero p {
-      font-size: 13.5px;
-      color: rgba(255, 255, 255, 0.92);
-      max-width: 720px;
-      margin: 0 auto;
-    }
-    .hero-legend {
-      margin-top: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-    }
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.96);
-      color: var(--text-main);
-      border: none;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-    }
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-
     /* Main Container */
     main {
       position: relative;
@@ -247,12 +176,23 @@
     }
     #map {
       width: 100%;
-      height: 410px;
+      height: calc(100vh - 122px);
+      min-height: 540px;
+      max-height: 860px;
       z-index: 1;
+      transition: height 0.25s ease;
     }
-    /* 背景地図は配信元の色をそのまま表示（色補正なし） */
     @media (max-width: 767px) {
-      #map { height: 320px; }
+      #map {
+        height: calc(100vh - 135px);
+        min-height: 480px;
+        max-height: 760px;
+      }
+    }
+    .map-card.compact #map {
+      height: 360px;
+      min-height: 320px;
+      max-height: none;
     }
 
     /* 地図上に浮かぶエリア切替ピル */
@@ -370,18 +310,16 @@
     .pin-bus { background: var(--navy-accent); font-size: 13px; }
     .pin-satellite { background: var(--purple-accent); font-size: 13px; }
 
-    /* PICK UP 特出し KVバナーピン（広域オフセット／ズームで実座標／タップ時前面化） */
+    /* PICK UP 特出し KVバナーピン（中央寄せ・PICK UP帯の視認性確保） */
     .kv-banner-marker {
       background: transparent !important;
       border: none !important;
       box-shadow: none !important;
       pointer-events: auto !important;
     }
-   .kv-banner-card {
+    .kv-banner-card {
       width: 100%;
       height: 100%;
-      min-width: 68px;
-      min-height: 68px;
       border-radius: 16px;
       border: 3px solid #FFFFFF;
       overflow: hidden;
@@ -389,15 +327,22 @@
       box-shadow: 0 8px 20px rgba(140, 29, 78, 0.28), 0 0 0 2px var(--ffs-magenta);
       cursor: pointer;
       position: relative;
-      display: block;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .kv-banner-card.scale-lg {
+      border-radius: 20px;
+    }
+    .kv-banner-card.is-front {
+      box-shadow: 0 12px 26px rgba(140, 29, 78, 0.42), 0 0 0 3px var(--ffs-magenta);
     }
     .kv-banner-card img {
-      position: absolute;
-      inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: cover;          /* ロゴ全体を優先するなら contain */
-      object-position: center;
+      object-fit: cover;
+      object-position: center center;
       display: block;
     }
     .kv-banner-tag {
@@ -406,13 +351,18 @@
       right: 0;
       bottom: 0;
       padding: 2px 4px;
+      background: rgba(140, 29, 78, 0.88);
+      color: #FFFFFF;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans JP', sans-serif;
       font-size: 9px;
-      line-height: 1.1;
+      font-weight: 800;
+      line-height: 1.15;
       text-align: center;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       z-index: 2;
+      pointer-events: none;
     }
 
     /* Section Header */
@@ -480,11 +430,11 @@
       outline: 3px solid var(--pink-accent);
       box-shadow: var(--shadow-md);
     }
-    /* Category-specific top border accent */
     .spot-card.cat-benefit { border-top: 4px solid var(--gold-accent); }
     .spot-card.cat-bus { border-top: 4px solid var(--navy-accent); }
     .spot-card.cat-satellite { border-top: 4px solid var(--purple-accent); }
     .spot-card.cat-flower { border-top: 4px solid var(--pink-accent); }
+    .spot-card.cat-pickup { border-top: 4px solid var(--ffs-magenta); }
 
     .card-top-bar {
       padding: 9px 14px;
@@ -512,13 +462,8 @@
     .cat-badge.bus { background: var(--navy-accent); }
     .cat-badge.satellite { background: var(--purple-accent); }
     .cat-badge.venue { background: #2E5B4E; color: #FFFFFF; }
+    .cat-badge.pickup { background: var(--ffs-magenta); color: #FFFFFF; }
 
-    .tag-group {
-      display: flex;
-      gap: 4px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
     .tag {
       font-size: 11px;
       font-weight: 700;
@@ -564,6 +509,7 @@
     .sample-photo-art.bus { background: linear-gradient(135deg, #E8F1F8 0%, #F5F9FC 100%); color: #1E4E79; }
     .sample-photo-art.satellite { background: linear-gradient(135deg, #F3ECF9 0%, #FCE4EC 100%); color: #542B7D; }
     .sample-photo-art.ready { background: linear-gradient(135deg, #FFF5F8 0%, #F4F8F0 100%); color: var(--pink-accent); }
+    .sample-photo-art.pickup { background: linear-gradient(135deg, #FBE9F1 0%, #F3ECF9 100%); color: var(--ffs-magenta-dark); }
     .sample-emoji { font-size: 26px; }
     .sample-label { font-size: 12.5px; font-weight: 800; }
     .sample-sub { font-size: 11px; opacity: 0.85; }
@@ -616,10 +562,36 @@
     }
     .credit-box strong { color: var(--text-main); }
 
-    .card-footer { margin-top:auto; display:flex; flex-direction:column; align-items:stretch; gap:10px; padding-top:10px; border-top:1px dashed var(--border-light); font-size:11.5px; color:var(--text-sub); min-width:0; }
-    .card-footer-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; width:100%; min-width:0; }
-    .card-footer-actions > * { min-width:0; width:100%; justify-content:center; text-align:center; font-size:10px; padding:7px 2px; white-space:nowrap; line-height:1.35; }
-    .card-footer-actions .no-map-note { display:flex; align-items:center; }
+    .card-footer {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-light);
+      font-size: 11.5px;
+      color: var(--text-sub);
+      min-width: 0;
+    }
+    .card-footer-actions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+      width: 100%;
+      min-width: 0;
+    }
+    .card-footer-actions > * {
+      min-width: 0;
+      width: 100%;
+      justify-content: center;
+      text-align: center;
+      font-size: 10px;
+      padding: 7px 2px;
+      white-space: nowrap;
+      line-height: 1.35;
+    }
+    .card-footer-actions .no-map-note { display: flex; align-items: center; }
     .map-btn {
       background: none;
       border: 1px solid var(--green-main);
@@ -669,9 +641,7 @@
       font-size: 14px;
     }
 
-    /* ============================================================
-       画面下部フローティング・ドック（4種別切替＋エリア絞り込み）
-       ============================================================ */
+    /* 画面下部フローティング・ドック */
     .floating-dock {
       position: fixed;
       bottom: 14px;
@@ -712,13 +682,6 @@
       white-space: nowrap;
       transition: all 0.15s ease;
     }
-    .dock-cat-btn.active[data-cat="all"] { background: var(--text-main); color: #fff; border-color: var(--text-main); }
-    .dock-cat-btn.active[data-cat="flower"] { background: var(--pink-accent); color: #fff; border-color: var(--pink-accent); }
-    .dock-cat-btn[data-cat="benefit"] { border-color:#F0D98D; }
-    .dock-cat-btn.active[data-cat="benefit"] { background: var(--gold-accent); color: #2B2100; border-color: var(--gold-accent); }
-    .dock-cat-btn.active[data-cat="bus"] { background: var(--navy-accent); color: #fff; border-color: var(--navy-accent); }
-    .dock-cat-btn.active[data-cat="satellite"] { background: var(--purple-accent); color: #fff; border-color: var(--purple-accent); }
-
     .dock-actions {
       display: flex;
       align-items: center;
@@ -813,7 +776,6 @@
       color: #fff;
       border-color: var(--green-main);
     }
-
 
     /* 現在地ドット（Leaflet上） */
     .user-loc-dot {
@@ -922,26 +884,6 @@
       border-color: #E91E63;
     }
 
-
-    /* 最初から巨大マップ表示＆標準サイズ切替 */
-    #map {
-      height: calc(100vh - 122px);
-      min-height: 540px;
-      max-height: 860px;
-      transition: height 0.25s ease;
-    }
-    @media (max-width: 767px) {
-      #map {
-        height: calc(100vh - 135px);
-        min-height: 480px;
-        max-height: 760px;
-      }
-    }
-    .map-card.compact #map {
-      height: 360px;
-      min-height: 320px;
-      max-height: none;
-    }
     .map-expand-btn {
       background: rgba(255, 255, 255, 0.2);
       color: #fff;
@@ -954,17 +896,14 @@
       white-space: nowrap;
       transition: background 0.15s ease;
     }
-    .map-expand-btn:hover {
-      background: rgba(255, 255, 255, 0.32);
-    }
+    .map-expand-btn:hover { background: rgba(255, 255, 255, 0.32); }
     .map-expand-btn.active {
       background: #fff;
       color: var(--green-dark);
       border-color: #fff;
     }
 
-
-    /* 訪問チェック（スタンプ・巡回記録）＆進捗バー */
+    /* 訪問チェック（スタンプ・巡回記録） */
     .visited-btn {
       border: 1px solid var(--border-light);
       background: #fff;
@@ -982,84 +921,36 @@
     }
     .visited-btn:hover { border-color: #D13F7B; color: #A8285E; background: #FFF7FA; }
     .visited-btn.active { background: #FBE9F1; color: #A8285E; border-color: #D13F7B; }
-   .popup-actions {
-  display: flex;
-  flex-direction: row;
-  gap: 5px;
-  margin-top: 10px;
-  width: 100%;
-}
-
-.popup-actions-row {
-  display: contents;
-}
-
-.popup-actions button,
-.popup-actions button,
-.popup-actions a {
-  flex: 1 1 0;
-  min-width: 0;
-  white-space: nowrap;
-  padding: 7px 5px;
-  font-size: 11px;
-  font-weight: 800;
-  justify-content: center;
-  align-items: center;
-  display: inline-flex;
-  border-radius: 999px;
-  cursor: pointer;
-  text-decoration: none;
-  line-height: 1.4;
-}
-    .popup-actions .visited-btn { font-size:12px; padding:7px 12px; }
-    .popup-detail-btn { background:#4F7D34; color:#fff !important; border:1px solid #4F7D34; }
-    .popup-gmap-btn { background:#1A73E8; color:#fff !important; border:1px solid #1A73E8; align-self:flex-start; }
+    .popup-actions {
+      display: flex;
+      flex-direction: row;
+      gap: 5px;
+      margin-top: 10px;
+      width: 100%;
+    }
+    .popup-actions-row { display: contents; }
+    .popup-actions button,
+    .popup-actions a {
+      flex: 1 1 0;
+      min-width: 0;
+      white-space: nowrap;
+      padding: 7px 5px;
+      font-size: 11px;
+      font-weight: 800;
+      justify-content: center;
+      align-items: center;
+      display: inline-flex;
+      border-radius: 999px;
+      cursor: pointer;
+      text-decoration: none;
+      line-height: 1.4;
+    }
+    .popup-actions .visited-btn { font-size: 12px; padding: 7px 12px; }
+    .popup-detail-btn { background: #4F7D34; color: #fff !important; border: 1px solid #4F7D34; }
+    .popup-gmap-btn { background: #1A73E8; color: #fff !important; border: 1px solid #1A73E8; align-self: flex-start; }
     .spot-card.is-visited {
       background: #FCFDFB;
       border-color: rgba(91, 138, 60, 0.45);
-    }
-    .visit-progress-bar {
-      background: #fff;
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-md);
-      padding: 12px 16px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .visit-progress-left {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex: 1;
-      min-width: 220px;
-    }
-    .visit-progress-title {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--green-dark);
-    }
-    .progress-track {
-      width: 100%;
-      height: 9px;
-      background: var(--green-soft);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--green-main), #82B366);
-      border-radius: 999px;
-      transition: width 0.25s ease;
     }
     .visit-filter-btn {
       border: 1px solid var(--border-light);
@@ -1078,39 +969,6 @@
       color: #fff;
       border-color: var(--green-dark);
     }
-
-
-
-    .visit-order-badge {
-      position: absolute;
-      top: -7px;
-      right: -7px;
-      min-width: 17px;
-      height: 17px;
-      padding: 0 4px;
-      border-radius: 999px;
-      background: #FFF9C4;
-      color: #2B2B2B;
-      border: 1.5px solid #5B8A3C;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 10px;
-      font-weight: 800;
-      line-height: 14px;
-      text-align: center;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.22);
-    }
-    .trail-legend-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11.5px;
-      font-weight: 700;
-      background: #FFF5F8;
-      color: #AD1457;
-      border: 1px solid #F8BBD0;
-      padding: 3px 10px;
-      border-radius: 999px;
-    }
     .trail-reset-btn {
       border: 1px solid #E6E3DC;
       background: #FAF9F6;
@@ -1127,14 +985,14 @@
       color: var(--pink-accent);
     }
 
-
-    /* モデルコース／ウォークラリー切替（推奨破線×訪問花びらルート重ね合わせ） */
+    /* モデルコース／ウォークラリー切替 */
     .course-bar {
       background: #fff;
       border: 1px solid var(--border-light);
       border-radius: var(--radius-md);
       padding: 10px 14px;
-      margin-bottom: 12px;
+      margin-top: 14px;
+      margin-bottom: 14px;
       box-shadow: var(--shadow-sm);
       display: flex;
       align-items: center;
@@ -1207,15 +1065,16 @@
       font-weight: 700;
       color: var(--text-sub);
     }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
     .legend-dash-green {
       display: inline-block;
       width: 18px;
       border-top: 3px dashed #2E7D32;
-    }
-    .legend-dash-pink {
-      display: inline-block;
-      width: 18px;
-      border-top: 3px solid #EC407A;
     }
     .legend-line-outbound {
       display: inline-block;
@@ -1239,16 +1098,12 @@
       white-space: nowrap;
       transition: background 0.15s ease;
     }
-    .shuttle-toggle-btn:hover {
-      background: rgba(255, 255, 255, 0.32);
-    }
+    .shuttle-toggle-btn:hover { background: rgba(255, 255, 255, 0.32); }
     .shuttle-toggle-btn.active {
       background: #fff;
       color: #1565C0;
       border-color: #fff;
     }
-
-
     .today-filter-btn {
       border: 1px solid #F0D98D;
       background: #FFFDF5;
@@ -1266,60 +1121,22 @@
       color: #fff;
       border-color: #C78A00;
     }
-    .card-schedule { display:flex; flex-direction:row; align-items:center; flex-wrap:nowrap; gap:12px; width:100%; min-width:0; overflow-x:auto; scrollbar-width:thin; font-size:11px; color:var(--text-sub); }
-    .card-schedule > span { flex:0 0 auto; white-space:nowrap; }
-    .period-active-tag {
-      color: #2E7D32;
-      font-weight: 700;
-    }
-    .period-inactive-tag {
-      color: #9E9E9E;
-      font-weight: 700;
-    }
-
-
-    /* Category Tabs (synced with map pins & floating dock) */
-    .cat-tabs {
+    .card-schedule {
       display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      margin-bottom: 12px;
-      padding-bottom: 2px;
-    }
-    .cat-tabs::-webkit-scrollbar { display: none; }
-    .cat-tab-btn {
-      border: 1px solid var(--border-light);
-      background: #fff;
-      color: var(--text-main);
-      font-size: 13px;
-      font-weight: 800;
-      padding: 7px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-      white-space: nowrap;
-      display: inline-flex;
+      flex-direction: row;
       align-items: center;
-      gap: 6px;
-      box-shadow: var(--shadow-sm);
-      transition: all 0.15s ease;
-    }
-    .cat-tab-btn .tab-count {
+      flex-wrap: nowrap;
+      gap: 12px;
+      width: 100%;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: thin;
       font-size: 11px;
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: #F3F1EC;
       color: var(--text-sub);
     }
-    .cat-tab-btn.active[data-cat="flower"] { background: var(--pink-accent); color: #fff; border-color: var(--pink-accent); }
-    .cat-tab-btn.active[data-cat="benefit"] { background: var(--green-main); color: #fff; border-color: var(--green-main); }
-    .cat-tab-btn.active[data-cat="bus"] { background: var(--navy-accent); color: #fff; border-color: var(--navy-accent); }
-    .cat-tab-btn.active[data-cat="satellite"] { background: var(--purple-accent); color: #fff; border-color: var(--purple-accent); }
-    .cat-tab-btn.active[data-cat="all"] { background: var(--text-main); color: #fff; border-color: var(--text-main); }
-    .cat-tab-btn.active .tab-count {
-      background: rgba(255, 255, 255, 0.25);
-      color: #fff;
-    }
+    .card-schedule > span { flex: 0 0 auto; white-space: nowrap; }
+    .period-active-tag { color: #2E7D32; font-weight: 700; }
+    .period-inactive-tag { color: #9E9E9E; font-weight: 700; }
 
     /* Off-map regional benefits section */
     .regional-section {
@@ -1331,8 +1148,6 @@
       padding: 18px 20px;
       box-shadow: var(--shadow-sm);
     }
-    .bus-section { border-color:#D4E2EE; border-left-color:var(--navy-accent); }
-    .bus-section .regional-header h3 { color:var(--navy-accent); }
     .regional-header {
       display: flex;
       align-items: center;
@@ -1341,16 +1156,8 @@
       flex-wrap: wrap;
       margin-bottom: 12px;
     }
-    .regional-header h3 {
-      font-size: 16px;
-      font-weight: 800;
-      color: #5A4300;
-    }
-    .regional-note {
-      font-size: 12px;
-      color: var(--text-sub);
-    }
-
+    .regional-header h3 { font-size: 16px; font-weight: 800; color: #5A4300; }
+    .regional-note { font-size: 12px; color: var(--text-sub); }
 
     /* Blooming flowers effect on map when visiting spots */
     .bloom-flower-marker {
@@ -1375,44 +1182,6 @@
       70% { transform: scale(1.18) rotate(6deg); opacity: 1; }
       100% { transform: scale(1) rotate(0deg); opacity: 0.92; }
     }
-    .bloom-legend-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11.5px;
-      font-weight: 700;
-      background: #FFF5F8;
-      color: #AD1457;
-      border: 1px solid #F8BBD0;
-      padding: 3px 10px;
-      border-radius: 999px;
-    }
-
-
-    /* Base venue & access tab + map toggle */
-    .cat-tab-btn.active[data-cat="base"] { background: #2E5B4E; color: #fff; border-color: #2E5B4E; }
-    .dock-cat-btn.active[data-cat="base"] { background: #2E5B4E; color: #fff; border-color: #2E5B4E; }
-    .base-toggle-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11.5px;
-      font-weight: 700;
-      background: rgba(255, 255, 255, 0.2);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.4);
-      border-radius: 999px;
-      padding: 3px 10px;
-      cursor: pointer;
-      white-space: nowrap;
-      user-select: none;
-    }
-    .base-toggle-label input {
-      accent-color: #fff;
-      cursor: pointer;
-    }
-    .pin-venue { background: #2E7D32; font-size: 14px; }
-
 
     /* Full-bleed map section across browser viewport width */
     .map-card.full-bleed {
@@ -1441,97 +1210,73 @@
     }
 
     /* 独立開閉式セクション */
-    .accordion-section { background:#fff; border:1px solid var(--border-light); border-radius:14px; margin:18px 0; box-shadow:var(--shadow-sm); overflow:hidden; scroll-margin-top:85px; }
-    .accordion-section > summary { display:flex; align-items:center; gap:10px; cursor:pointer; list-style:none; padding:17px 18px; font-size:16px; font-weight:800; }
-    .accordion-section > summary::-webkit-details-marker { display:none; }
-    .pickup-accordion > summary { color:var(--purple-accent); background:var(--purple-soft); }
-    .flower-accordion > summary { color:var(--ffs-magenta-dark); background:#FFF1F6; }
-    .benefit-accordion > summary { color:#6B4B00; background:var(--gold-soft); border-bottom:1px solid #F0D98D; }
-    .benefit-accordion .accordion-count { color:#6B4B00; border:1px solid #F0D98D; }
-    .access-accordion > summary { color:#1E4E79; background:#EAF2FA; }
-    .cat-badge.pickup { background: var(--ffs-magenta); color: #FFFFFF; }
-    .spot-card.cat-pickup { border-top: 4px solid var(--ffs-magenta); }
-    .pin-pickup { background: var(--ffs-magenta); font-size: 13px; }
-    .sample-photo-art.pickup { background: linear-gradient(135deg, #FBE9F1 0%, #F3ECF9 100%); color: var(--ffs-magenta-dark); }
-    .accordion-count { margin-left:auto; font-size:12px; background:#fff; padding:3px 10px; border-radius:999px; white-space:nowrap; }
-    .accordion-arrow { font-size:22px; line-height:1; transition:transform .2s; }
-    .accordion-section[open] .accordion-arrow { transform:rotate(180deg); }
-    .accordion-content { padding:16px; }
-    .accordion-content .regional-section { margin-top:22px; }
-    .dock-state { font-size:10px; opacity:.8; margin-left:3px; }
-    .dock-cat-btn.is-open { border-color:var(--green-main); background:#EEF4EA; }
-    @media(max-width:640px) { .accordion-section > summary { font-size:14px; padding:14px 12px; } .accordion-content { padding:10px; } }
+    .accordion-section { background: #fff; border: 1px solid var(--border-light); border-radius: 14px; margin: 18px 0; box-shadow: var(--shadow-sm); overflow: hidden; scroll-margin-top: 85px; }
+    .accordion-section > summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; padding: 17px 18px; font-size: 16px; font-weight: 800; }
+    .accordion-section > summary::-webkit-details-marker { display: none; }
+    .pickup-accordion > summary { color: var(--purple-accent); background: var(--purple-soft); }
+    .flower-accordion > summary { color: var(--ffs-magenta-dark); background: #FFF1F6; }
+    .benefit-accordion > summary { color: #6B4B00; background: var(--gold-soft); border-bottom: 1px solid #F0D98D; }
+    .benefit-accordion .accordion-count { color: #6B4B00; border: 1px solid #F0D98D; }
+    .access-accordion > summary { color: #1E4E79; background: #EAF2FA; }
+    .accordion-count { margin-left: auto; font-size: 12px; background: #fff; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+    .accordion-arrow { font-size: 22px; line-height: 1; transition: transform .2s; }
+    .accordion-section[open] .accordion-arrow { transform: rotate(180deg); }
+    .accordion-content { padding: 16px; }
+    .accordion-content .regional-section { margin-top: 22px; }
+    .dock-state { font-size: 10px; opacity: .8; margin-left: 3px; }
+    .dock-cat-btn.is-open { border-color: var(--green-main); background: #EEF4EA; }
+    @media(max-width: 640px) { .accordion-section > summary { font-size: 14px; padding: 14px 12px; } .accordion-content { padding: 10px; } }
 
     /* ヘッダーの文字が咲く、おでかけラリー */
-    .header-inner { flex-wrap: nowrap; }
-    .bloom-word-panel { flex: 1 1 auto; min-width: 0; max-width: 390px; padding: 5px 12px; border-radius: 12px; background: #FFF7FA; border: 1px solid #F3DDE6; text-align: center; position: relative; }
-    .bloom-word { font-family: 'Plus Jakarta Sans', sans-serif; font-size: clamp(14px, 1.7vw, 19px); font-weight: 800; letter-spacing: .015em; line-height: 1.35; white-space: nowrap; }
+    .bloom-word-panel {
+      flex: 1 1 auto;
+      min-width: 0;
+      max-width: 390px;
+      padding: 5px 12px;
+      border-radius: 12px;
+      background: #FFF7FA;
+      border: 1px solid #F3DDE6;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .bloom-word {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(14px, 1.7vw, 19px);
+      font-weight: 800;
+      letter-spacing: .015em;
+      line-height: 1.35;
+      white-space: nowrap;
+      position: relative;
+      z-index: 1;
+    }
     .bloom-letter { color: #B8B2B6; display: inline-block; transition: color .35s ease, transform .35s ease; }
     .bloom-letter.lit { color: #D13F7B; }
     .bloom-letter.just-lit { animation: letterBloom .55s ease-out; }
     .bloom-space { display: inline-block; width: .32em; }
-    .bloom-caption { font-size: 10px; color: #7B6170; font-weight: 700; line-height: 1.45; }
+    .bloom-caption { font-size: 10px; color: #7B6170; font-weight: 700; line-height: 1.45; position: relative; z-index: 1; }
     .bloom-word-panel.completed { background: #FFF0F6; border-color: #D13F7B; }
     .bloom-word-panel.full-bloom { background: #FBE9F1; box-shadow: 0 0 0 2px #F7CADC inset; }
-    .bloom-spark { position: absolute; right: 5px; top: -9px; font-size: 17px; pointer-events:none; animation: letterBloom .7s ease-out; }
-    @keyframes letterBloom { 0% { transform: scale(.65) translateY(4px); opacity:.3; } 65% { transform: scale(1.2) translateY(-3px); opacity:1; } 100% { transform: scale(1); opacity:1; } }
-    @media (prefers-reduced-motion: reduce) { .bloom-letter, .bloom-spark { animation:none !important; transition:none !important; } }
+    .bloom-spark { position: absolute; right: 5px; top: -9px; font-size: 17px; pointer-events: none; animation: letterBloom .7s ease-out; }
+    @keyframes letterBloom { 0% { transform: scale(.65) translateY(4px); opacity: .3; } 65% { transform: scale(1.2) translateY(-3px); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .bloom-letter, .bloom-spark { animation: none !important; transition: none !important; } }
     @media (max-width: 700px) {
-      .header-inner { flex-wrap:wrap; gap:6px 8px; padding:8px 12px; }
-      .brand-logo { height:28px; }
-      .bloom-word-panel { order:3; flex: 1 1 100%; max-width:none; padding:4px 10px; }
-      .no-search { margin-left:auto; }
-      .bloom-word { font-size:17px; }
+      .header-inner { flex-wrap: wrap; gap: 6px 8px; padding: 8px 12px; }
+      .brand-logo { height: 28px; }
+      .bloom-word-panel { order: 3; flex: 1 1 100%; max-width: none; padding: 4px 10px; }
+      .no-search { margin-left: auto; }
+      .bloom-word { font-size: 17px; }
     }
-    /* ヘッダー枠内の背景フラワーカーペット（訪問数に応じて1輪ずつ増えて満開になる） */
-    .bloom-word-panel {
-      overflow: hidden;
-      isolation: isolate;
-    }
-    .bloom-bg-layer {
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-    }
-    .bloom-bg-flower {
-      position: absolute;
-      transform: translate(-50%, -50%) scale(1);
-      opacity: 0.72;
-      filter: drop-shadow(0 1px 2px rgba(140, 29, 78, 0.14));
-      will-change: transform, opacity;
-    }
-    .bloom-bg-flower.just-added {
-      animation: bloomBgPop 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-    @keyframes bloomBgPop {
-      0% { transform: translate(-50%, -50%) scale(0) rotate(-25deg); opacity: 0; }
-      70% { transform: translate(-50%, -50%) scale(1.22) rotate(8deg); opacity: 0.85; }
-      100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 0.72; }
-    }
-    .bloom-word, .bloom-caption {
-      position: relative;
-      z-index: 1;
-    }
-    .bloom-word-panel.has-flowers .bloom-word {
-      text-shadow:
-        0 0 6px rgba(255, 255, 255, 0.95),
-        0 0 12px rgba(255, 255, 255, 0.9);
-    }
-    .bloom-word-panel.has-flowers .bloom-caption {
-      display: inline-block;
-      background: rgba(255, 255, 255, 0.82);
-      backdrop-filter: blur(2px);
-      padding: 0 7px;
-      border-radius: 999px;
-      margin-top: 1px;
-    }
-    .bloom-word-panel.full-bloom .bloom-bg-flower {
-      opacity: 0.82;
-    }
+    .bloom-bg-layer { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .bloom-bg-flower { position: absolute; transform: translate(-50%, -50%) scale(1); opacity: 0.72; filter: drop-shadow(0 1px 2px rgba(140, 29, 78, 0.14)); will-change: transform, opacity; }
+    .bloom-bg-flower.just-added { animation: bloomBgPop 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @keyframes bloomBgPop { 0% { transform: translate(-50%, -50%) scale(0) rotate(-25deg); opacity: 0; } 70% { transform: translate(-50%, -50%) scale(1.22) rotate(8deg); opacity: 0.85; } 100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 0.72; } }
+    .bloom-word-panel.has-flowers .bloom-word { text-shadow: 0 0 6px rgba(255, 255, 255, 0.95), 0 0 12px rgba(255, 255, 255, 0.9); }
+    .bloom-word-panel.has-flowers .bloom-caption { display: inline-block; background: rgba(255, 255, 255, 0.82); backdrop-filter: blur(2px); padding: 0 7px; border-radius: 999px; margin-top: 1px; }
+    .bloom-word-panel.full-bloom .bloom-bg-flower { opacity: 0.82; }
 
-    /* コース専用タイムライン & 一日乗車券ガイド & マイコース作成 */
+    /* コース専用タイムライン */
     .course-timeline-section {
       display: none;
       background: #FFFFFF;
@@ -1552,20 +1297,8 @@
       padding-bottom: 10px;
       border-bottom: 1px dashed var(--border-light);
     }
-    .course-timeline-title {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--green-dark);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .course-timeline-sub {
-      font-size: 12px;
-      color: var(--text-sub);
-      margin-top: 3px;
-    }
+    .course-timeline-title { font-size: 16px; font-weight: 800; color: var(--green-dark); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .course-timeline-sub { font-size: 12px; color: var(--text-sub); margin-top: 3px; }
     .transit-pass-bar {
       display: flex;
       flex-wrap: wrap;
@@ -1593,227 +1326,28 @@
       font-weight: 800;
       white-space: nowrap;
     }
-    .course-timeline-list {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
-    }
-    @media (max-width: 960px) {
-      .course-timeline-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    }
-    @media (max-width: 640px) {
-      .course-timeline-list { grid-template-columns: 1fr; gap: 12px; }
-    }
-    .course-step-card {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-    .course-step-card .course-step-num {
-      position: absolute;
-      top: -10px;
-      left: -8px;
-      z-index: 5;
-      width: 28px;
-      height: 28px;
-      font-size: 13px;
-    }
-    .course-step-card .spot-card {
-      flex: 1;
-      height: 100%;
-    }
-    .course-step-move-tag {
-      margin-top: 7px;
-      padding: 6px 10px;
-      background: #FFF9F2;
-      border: 1px dashed #E5C8A0;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #7A4E10;
-      line-height: 1.45;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .course-route-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
-    .course-route-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 10.5px;
-      font-weight: 800;
-      text-decoration: none;
-      border: 1px solid #1A73E8;
-      color: #1A73E8;
-      background: #FFFFFF;
-      transition: all 0.15s ease;
-    }
-    .course-route-link:hover {
-      background: #1A73E8;
-      color: #FFFFFF;
-    }
-    .course-route-link.walk {
-      border-color: #4F7D34;
-      color: #3B5F26;
-    }
-    .course-route-link.walk:hover {
-      background: #4F7D34;
-      color: #FFFFFF;
-    }
-    /* 通常時は「＋ マイコースに追加」を非表示。マイコース作成モード時だけ表示 */
-    .course-add-btn {
-      display: none;
-    }
-    body.mycourse-mode .course-add-btn {
-      display: block;
-    }
-    .course-step-row {
-      display: grid;
-      grid-template-columns: 36px 1fr;
-      gap: 10px;
-      align-items: stretch;
-    }
-    .course-step-num-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .course-step-num {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: var(--green-main);
-      color: #FFFFFF;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-weight: 800;
-      font-size: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
-    }
-    .course-step-num.done {
-      background: var(--ffs-magenta);
-    }
-    .course-step-line {
-      width: 2px;
-      flex: 1;
-      background: repeating-linear-gradient(
-        to bottom,
-        #9EBD8B 0,
-        #9EBD8B 5px,
-        transparent 5px,
-        transparent 10px
-      );
-      min-height: 16px;
-      margin: 4px 0;
-    }
-    .course-step-card-wrap {
-      padding-bottom: 4px;
-      min-width: 0;
-    }
-    .course-step-card-wrap .spot-card {
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-    }
-    .course-move-hint {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 6px 0 12px 46px;
-      padding: 6px 12px;
-      background: #FFF9F2;
-      border: 1px dashed #E5C8A0;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #7A4E10;
-      width: fit-content;
-      max-width: calc(100% - 46px);
-    }
-    .course-step-remove {
-      background: none;
-      border: 1px solid #E5B4C6;
-      color: #A8285E;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      cursor: pointer;
-      margin-left: auto;
-    }
-    .course-share-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .course-share-btn {
-      border: 1px solid var(--green-main);
-      background: #FFFFFF;
-      color: var(--green-dark);
-      font-size: 12px;
-      font-weight: 800;
-      padding: 5px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
-    }
-    .course-share-btn.primary {
-      background: #111111;
-      border-color: #111111;
-      color: #FFFFFF;
-    }
-    .course-share-btn.clear {
-      border-color: #E0D8DC;
-      color: var(--text-sub);
-    }
-    .course-add-btn {
-      border: 1px dashed var(--green-main);
-      background: #F4F8F2;
-      color: var(--green-dark);
-      font-size: 10.5px;
-      font-weight: 800;
-      padding: 5px 8px;
-      border-radius: 999px;
-      cursor: pointer;
-      width: 100%;
-      margin-top: 6px;
-      transition: all 0.15s ease;
-    }
-    .course-add-btn.added {
-      background: var(--green-main);
-      border-style: solid;
-      color: #FFFFFF;
-    }
-    @media (max-width: 640px) {
-      .course-timeline-section { padding: 14px 12px; }
-      .course-move-hint { margin-left: 38px; font-size: 11px; }
-      .course-step-row { grid-template-columns: 28px 1fr; gap: 8px; }
-      .course-step-num { width: 26px; height: 26px; font-size: 12px; }
-    }
+    .course-timeline-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    @media (max-width: 960px) { .course-timeline-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
+    @media (max-width: 640px) { .course-timeline-list { grid-template-columns: 1fr; gap: 12px; } }
+    .course-step-card { position: relative; display: flex; flex-direction: column; min-width: 0; }
+    .course-step-card .course-step-num { position: absolute; top: -10px; left: -8px; z-index: 5; width: 28px; height: 28px; font-size: 13px; border-radius: 50%; background: var(--green-main); color: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16); }
+    .course-step-num.done { background: var(--ffs-magenta) !important; }
+    .course-step-card .spot-card { flex: 1; height: 100%; }
+    .course-step-move-tag { margin-top: 7px; padding: 6px 10px; background: #FFF9F2; border: 1px dashed #E5C8A0; border-radius: 8px; font-size: 11px; font-weight: 700; color: #7A4E10; line-height: 1.45; display: flex; flex-direction: column; gap: 4px; }
+    .course-route-links { display: flex; flex-wrap: wrap; gap: 5px; }
+    .course-route-link { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800; text-decoration: none; border: 1px solid #1A73E8; color: #1A73E8; background: #FFFFFF; transition: all 0.15s ease; }
+    .course-route-link:hover { background: #1A73E8; color: #FFFFFF; }
+    .course-route-link.walk { border-color: #4F7D34; color: #3B5F26; }
+    .course-route-link.walk:hover { background: #4F7D34; color: #FFFFFF; }
+    .course-add-btn { display: none; border: 1px dashed var(--green-main); background: #F4F8F2; color: var(--green-dark); font-size: 10.5px; font-weight: 800; padding: 5px 8px; border-radius: 999px; cursor: pointer; width: 100%; margin-top: 6px; transition: all 0.15s ease; }
+    body.mycourse-mode .course-add-btn { display: block; }
+    .course-add-btn.added { background: var(--green-main); border-style: solid; color: #FFFFFF; }
+    .course-share-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .course-share-btn { border: 1px solid var(--green-main); background: #FFFFFF; color: var(--green-dark); font-size: 12px; font-weight: 800; padding: 5px 12px; border-radius: 999px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .course-share-btn.primary { background: #111111; border-color: #111111; color: #FFFFFF; }
+    .course-share-btn.clear { border-color: #E0D8DC; color: var(--text-sub); }
+    @media (max-width: 640px) { .course-timeline-section { padding: 14px 12px; } }
 
-    /* 大きな進捗バーを省き、絞り込み操作だけ残す */
-    .visit-progress-bar { padding: 9px 13px; }
-    .visit-progress-left { display:none; }
-
-    /* 整理された一覧ヘッダー＋絞り込み統合ツールバー */
-    .course-bar {
-      margin-top: 14px;
-      margin-bottom: 14px;
-    }
     .list-toolbar-card {
       background: #fff;
       border: 1px solid var(--border-light);
@@ -1841,15 +1375,15 @@
 
   <header>
     <div class="header-inner">
-<div class="brand">
+      <div class="brand">
         <img src="./images/header_logo.webp" alt="Fukuoka in Bloom まちも、ひとも、オシャレに！" class="brand-logo" />
-        </div>
-        <div class="bloom-word-panel" id="bloomWordPanel" aria-label="Fukuoka in Bloom おでかけラリーの進捗">
-          <div class="bloom-bg-layer" id="bloomBgLayer" aria-hidden="true"></div>
-          <div class="bloom-word" id="bloomWord" aria-hidden="true">Fukuoka in Bloom</div>
-          <div class="bloom-caption" id="bloomCaption" aria-live="polite">行った場所を増やして文字を咲かせよう！ 0/14</div>
-        </div>
-        <form class="no-search" id="noSearchForm">
+      </div>
+      <div class="bloom-word-panel" id="bloomWordPanel" aria-label="Fukuoka in Bloom おでかけラリーの進捗">
+        <div class="bloom-bg-layer" id="bloomBgLayer" aria-hidden="true"></div>
+        <div class="bloom-word" id="bloomWord" aria-hidden="true">Fukuoka in Bloom</div>
+        <div class="bloom-caption" id="bloomCaption" aria-live="polite">行った場所を増やして文字を咲かせよう！ 0/14</div>
+      </div>
+      <form class="no-search" id="noSearchForm">
         <label for="noInput">マップNo.</label>
         <input id="noInput" type="text" inputmode="numeric" placeholder="01" maxlength="3" />
         <button type="submit">移動</button>
@@ -1858,7 +1392,6 @@
   </header>
 
   <main>
-    <!-- Map (Top Full-Width + Floating Area Pills) -->
     <section class="map-card full-bleed" id="mapSection">
       <div class="map-header">
         <span>🗺️ Fukuoka in Bloom WEBマップ</span>
@@ -1875,7 +1408,6 @@
       </div>
     </section>
 
-    <!-- モデルコース／ウォークラリー切替バー -->
     <section class="course-bar" aria-label="モデルコース切替">
       <div class="course-pills" id="coursePills">
         <span style="font-size:12px; font-weight:800; color:var(--text-sub); margin-right:2px;">コース：</span>
@@ -1900,7 +1432,6 @@
       </div>
     </section>
 
-    <!-- コース選択時だけ表示されるタイムライン -->
     <section class="course-timeline-section" id="courseTimelineSection" aria-label="コースのまわり方タイムライン">
       <div class="course-timeline-header">
         <div>
@@ -1919,7 +1450,6 @@
       <div class="course-timeline-list" id="courseTimelineList"></div>
     </section>
 
-    <!-- Spot List -->
     <div class="list-toolbar-card" id="listSection">
       <div class="list-header">
         <h2>
@@ -1939,6 +1469,7 @@
         <button type="button" class="trail-reset-btn" id="resetVisitBtn" title="おでかけ記録と咲いた花をリセット">記録をリセット</button>
       </div>
     </div>
+
     <details class="accordion-section pickup-accordion" id="pickupSection" open>
       <summary>✨ PICK UP <span class="accordion-count" id="pickupCount">0件</span><span class="accordion-arrow">⌄</span></summary>
       <div class="accordion-content"><p class="regional-note" style="margin-bottom:12px;">Fukuoka Flower Show・サテライト会場・関連イベント情報（./pickup.csv から読み込みます）。</p><div id="pickupContainer" class="spot-grid"></div></div>
@@ -1961,7 +1492,6 @@
     </details>
   </main>
 
-  <!-- エリア絞り込みドロワー -->
   <div class="filter-drawer" id="filterDrawer" role="dialog" aria-label="エリア絞り込み">
     <div class="drawer-header">
       <h3>エリア・公開状況で絞り込む</h3>
@@ -1981,7 +1511,6 @@
     </div>
   </div>
 
-  <!-- 画面下部フローティングバー（4種別ワンタップ切替） -->
   <nav class="floating-dock" aria-label="種別・エリアフローティングバー">
     <div class="dock-cats" id="dockCats" aria-label="セクション目次">
       <button type="button" class="dock-cat-btn" data-cat="pickup">✨ PICK UP <span class="dock-state">開</span></button>
@@ -2000,9 +1529,7 @@
   </footer>
 
   <script>
-    // 4種別統合サンプルデータ（市外のチケット優待は lat/lng を null にしてカードのみ表示）
     const SAMPLE_ITEMS = [
-      // 🌸 花装飾
       {
         id: 'F-01', category: 'flower', no: '01',
         name: '〇〇百貨店 ショーウィンドウ', area: '天神',
@@ -2039,8 +1566,6 @@
         hours: '店舗営業時間に準ずる', status: 'ready', open_note: '3月20日（祝）朝 公開予定',
         lat: 33.5778, lng: 130.3945, emoji: '🌸', label: 'ただいま準備中'
       },
-
-      // 🎟️ チケット優待（市内＝地図＋カード）
       {
         id: 'B-01', category: 'benefit', no: '',
         name: '浄水通り ボタニカルカフェ 〇〇', area: '浄水通り・薬院',
@@ -2059,7 +1584,6 @@
         period_start: '2026-03-20', period_end: '2026-03-29', hours: '8:00〜19:00', status: 'published',
         lat: 33.5889, lng: 130.4021, emoji: '🥐', label: 'チケット優待・ベーカリー（サンプル）'
       },
-      // 🎟️ チケット優待（市外＝カードのみ・座標なし）
       {
         id: 'B-03', category: 'benefit', no: '',
         name: '糸島 〇〇ガーデンショップ', area: '市外',
@@ -2069,8 +1593,6 @@
         period_start: '2026-12-10', period_end: '2027-04-30', hours: '10:00〜17:00', status: 'published',
         lat: null, lng: null, emoji: '🌿', label: '市外・チケット優待（カードのみ）'
       },
-
-      // 🚌 シャトルバス乗り場
       {
         id: 'S-01', category: 'bus', no: '',
         name: 'シャトルバス乗り場（博多駅）', area: '博多',
@@ -2095,8 +1617,6 @@
         hours: '運行ダイヤは公式案内をご確認ください', status: 'published',
         lat: 33.57080141030243, lng: 130.38942443062388, emoji: '🚌', label: 'シャトルバス乗り場'
       },
-
-      // 🏛️ Fukuoka Flower Show 2027
       {
         id: 'M-01', category: 'venue', no: '',
         name: 'Fukuoka Flower Show 2027（メイン会場）', area: '浄水通り・薬院',
@@ -2105,8 +1625,6 @@
         period_start: '2027-4-3', period_end: '2027-4-7', hours: '10:00〜18:00 4/3のみ21:00まで', status: 'published',
         lat: 33.569897455556834, lng: 130.392269605623, emoji: '💐', label: 'Fukuoka Flower Show 2027（メイン会場／福岡市植物園）'
       },
-
-      // 🎪 サテライト会場
       {
         id: 'V-01', category: 'satellite', no: '',
         name: '市役所西側ふれあい広場（サテライト会場）', area: '天神',
@@ -2186,10 +1704,21 @@
         ]
       }
     };
+
     const CUSTOM_COURSE_STORAGE_KEY = 'fukuoka_in_bloom_mycourse_v1';
     let customCourseStops = loadCustomCourse();
     let selectedCourse = 'none';
+
+    // TDZエラー修正：initMap()より前で全てのレイヤーグループを宣言
+    let map;
+    let markersById = {};
+    let markerLayerGroup;
     let courseLayerGroup;
+    let trailLayerGroup;
+    let shuttleLayerGroup;
+    let shuttleFeatures = [];
+    let showShuttleRoute = true;
+    let lastRenderedMapItems = [];
 
     function loadCustomCourse() {
       try {
@@ -2263,15 +1792,14 @@
     let sortByDistance = false;
     let onlyFavorites = false;
     let onlyAvailableToday = false;
-    let userPos = null; // { lat, lng }
+    let userPos = null;
     let userMarker = null;
     const FAV_STORAGE_KEY = 'fukuoka_in_bloom_favs_v1';
     const VISITED_STORAGE_KEY = 'fukuoka_in_bloom_visited_v1';
     let favorites = new Set(loadFavorites());
-    let visitedOrder = loadVisited(); // 訪問した順番を保持（配列）
+    let visitedOrder = loadVisited();
     let visitedSet = new Set(visitedOrder);
-    let visitFilterMode = 'all'; // 'all' | 'unvisited' | 'visited'
-    let trailLayerGroup;
+    let visitFilterMode = 'all';
 
     function loadVisited() {
       try {
@@ -2312,16 +1840,16 @@
       saveVisited();
 
       if (map) {
-        map.closePopup(); // 押したら閉じる（再オープンしない）
+        map.closePopup();
       }
       render(true);
 
-      // 演出は1回分だけ再生して次回再描画時に二重再生しない
       setTimeout(() => {
         lastBloomedId = null;
       }, 750);
     }
-      function resetVisited() {
+
+    function resetVisited() {
       if (visitedOrder.length === 0) return;
       if (!confirm('これまでのおでかけ記録と咲いた花をリセットしますか？')) return;
       visitedOrder = [];
@@ -2335,7 +1863,7 @@
     }
 
     const BLOOM_WORD_TEXT = 'Fukuoka in Bloom';
-    const BLOOM_LETTERS_TOTAL = 14; // 空白を除いた文字数
+    const BLOOM_LETTERS_TOTAL = 14;
     let lastBloomLit = null;
     let lastBloomCount = null;
     let lastBloomFull = false;
@@ -2349,24 +1877,18 @@
         layer.innerHTML = '';
         return;
       }
-
-      // 34か所でも80か所でも枠内がきれいに埋まるよう、totalに応じて花のサイズと配置を自動調整
       const safeTotal = Math.max(1, total);
       const ratio = count / safeTotal;
-      // 80か所付近なら少し小さめ(20〜26px)、34か所付近なら少し大きめ(24〜32px)
       const baseSize = Math.max(18, Math.min(30, Math.round(36 - safeTotal * 0.16)));
-      // 満開時は少し重ねて隙間を埋める
       const maxDraw = Math.min(count, 100);
       const isGrow = lastBloomCount !== null && count > lastBloomCount;
 
       let html = '';
       for (let i = 0; i < maxDraw; i++) {
-        // ゴールデンアングル＋疑似乱数で偏りなく枠全体に散らす
         const x = (seededRand(i * 19.3 + 7.1) * 94 + 3).toFixed(1);
         const y = (seededRand(i * 31.7 + 13.4) * 86 + 7).toFixed(1);
         const sizeVar = 0.85 + seededRand(i * 43.1 + 5.9) * 0.35;
         const size = Math.round(baseSize * sizeVar * (ratio >= 1 ? 1.12 : 1));
-        const rot = Math.round(seededRand(i * 57.3 + 2.3) * 360);
         const srcUri = getFlowerIllustrationDataUri(i);
         const newlyAdded = isGrow && i >= lastBloomCount;
         const cls = `bloom-bg-flower${newlyAdded ? ' just-added' : ''}`;
@@ -2417,50 +1939,17 @@
       lastBloomCount = count;
       lastBloomFull = full;
     }
+
     function updateVisitProgress() {
       const total = SAMPLE_ITEMS.filter(isPublicItem).length;
       const count = visitedOrder.filter(id => SAMPLE_ITEMS.some(i => i.id === id && isPublicItem(i))).length;
       updateBloomWord(count, total);
-      const pct = total > 0 ? Math.round((count / total) * 100) : 0;
-
-      const textEl = document.getElementById('visitProgressText');
-      const pctEl = document.getElementById('visitProgressPct');
-      const fillEl = document.getElementById('visitProgressFill');
-      const chipEl = document.getElementById('trailStatusChip');
-
-      let rankLabel = '散策スタート前';
-      if (count === total && total > 0) rankLabel = '👑 まちなか花めぐりコンプリート';
-      else if (count >= 6) rankLabel = '💐 フラワーマスター';
-      else if (count >= 3) rankLabel = '🌸 春めぐりビギナー';
-      else if (count >= 1) rankLabel = '🌱 まちに花が咲き始めました';
-
-      if (textEl) {
-        textEl.textContent = count > 0 && count === total
-          ? `🎉 全スポット制覇！ ${count} / ${total} 箇所`
-          : `🚶 おでかけ記録：${count} / ${total} 箇所（${rankLabel}）`;
-      }
-      if (pctEl) pctEl.textContent = `${pct}%`;
-      if (fillEl) fillEl.style.width = `${pct}%`;
-      if (chipEl) {
-        const coordsCount = visitedOrder
-          .map(id => SAMPLE_ITEMS.find(i => i.id === id))
-          .filter(it => it && it.lat !== null && it.lng !== null).length;
-        const flowerCount = coordsCount * 5;
-        chipEl.textContent = coordsCount > 0
-          ? `💐 まちの花：${flowerCount}輪開花`
-          : `🌱 咲いた花：0輪`;
-      }
 
       const unvisitedBtn = document.getElementById('unvisitedOnlyBtn');
       const visitedBtn = document.getElementById('visitedOnlyBtn');
       if (unvisitedBtn) unvisitedBtn.classList.toggle('active', visitFilterMode === 'unvisited');
       if (visitedBtn) visitedBtn.classList.toggle('active', visitFilterMode === 'visited');
     }
-    let map;
-    let markersById = {};
-    let markerLayerGroup;
-    let lastRenderedMapItems = [];
-
 
     function parseIsoDateLocal(str) {
       const s = String(str || '').trim();
@@ -2475,13 +1964,13 @@
       return new Date(now.getFullYear(), now.getMonth(), now.getDate());
     }
 
-function isAvailableToday(item) {
+    function isAvailableToday(item) {
       const rawS = String(item.period_start || '').trim();
       const rawE = String(item.period_end || '').trim();
       const start = parseIsoDateLocal(rawS);
       const end = parseIsoDateLocal(rawE);
-      if ((rawS && !start) || (rawE && !end)) return false; // 「下旬」など未確定文字は判定対象外
-      if (!start && !end) return true; // 両方空欄は常時対象
+      if ((rawS && !start) || (rawE && !end)) return false;
+      if (!start && !end) return true;
       const today = getTodayLocal();
       if (start && today < start) return false;
       if (end && today > end) return false;
@@ -2515,16 +2004,12 @@ function isAvailableToday(item) {
     }
 
     function toggleFavorite(id) {
-      if (favorites.has(id)) {
-        favorites.delete(id);
-      } else {
-        favorites.add(id);
-      }
+      if (favorites.has(id)) favorites.delete(id);
+      else favorites.add(id);
       saveFavorites();
       render();
     }
 
-    // Haversine distance in km
     function calcDistanceKm(lat1, lng1, lat2, lng2) {
       const R = 6371;
       const toRad = d => d * Math.PI / 180;
@@ -2553,7 +2038,6 @@ function isAvailableToday(item) {
           userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
           btn.textContent = '📍 現在地OK';
           btn.classList.add('active');
-
           if (userMarker) map.removeLayer(userMarker);
           const uIcon = L.divIcon({
             className: 'user-loc-dot',
@@ -2564,14 +2048,13 @@ function isAvailableToday(item) {
             .bindPopup('<div style="font-family:\'Noto Sans JP\',sans-serif;font-weight:700;font-size:12px;">📍 あなたの現在地</div>')
             .addTo(map);
           map.setView([userPos.lat, userPos.lng], 15);
-
           if (enableSort) {
             sortByDistance = true;
             document.getElementById('sortDistBtn').classList.add('active');
           }
           render();
         },
-        err => {
+        () => {
           btn.textContent = '📍 現在地';
           btn.classList.remove('active');
           alert('現在地を取得できませんでした。位置情報の許可設定をご確認ください。');
@@ -2580,7 +2063,7 @@ function isAvailableToday(item) {
       );
     }
 
-function initMap() {
+    function initMap() {
       map = L.map('map').setView([33.5865, 130.402], 13);
       L.tileLayer('https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_5siw_1_db1bc1f2781809b12f065d7a', {
         attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
@@ -2594,15 +2077,14 @@ function initMap() {
       courseLayerGroup = L.layerGroup().addTo(map);
       trailLayerGroup = L.layerGroup([], { pane: 'flowerPane' }).addTo(map);
       markerLayerGroup = L.layerGroup().addTo(map);
-map.on('zoomend', () => {
-  updateFeaturedOffsets();
-  renderVisitedTrail(lastRenderedMapItems);
 
-  console.log('現在のズーム値：', map.getZoom());
-});
+      map.on('zoomend', () => {
+        updateFeaturedOffsets();
+        renderVisitedTrail(lastRenderedMapItems);
+      });
     }
 
-    const ACCORDION_IDS = { pickup:'pickupSection', flower:'flowerSection', benefit:'benefitSection', access:'accessSection', base:'accessSection' };
+    const ACCORDION_IDS = { pickup: 'pickupSection', flower: 'flowerSection', benefit: 'benefitSection', access: 'accessSection', base: 'accessSection' };
     function updateAccordionDock() {
       document.querySelectorAll('#dockCats .dock-cat-btn').forEach(btn => {
         const section = document.getElementById(ACCORDION_IDS[btn.dataset.cat]);
@@ -2617,12 +2099,13 @@ map.on('zoomend', () => {
       if (!section) return;
       section.open = true;
       updateAccordionDock();
-      section.scrollIntoView({ behavior:'smooth', block:'start' });
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     function selectCategory(cat) { jumpToAccordion(cat); }
     Object.values(ACCORDION_IDS).forEach(id => {
       document.getElementById(id).addEventListener('toggle', updateAccordionDock);
     });
+
     function selectArea(area) {
       selectedArea = area;
       document.querySelectorAll('#mapAreaPills .map-area-pill').forEach(btn => {
@@ -2649,7 +2132,6 @@ map.on('zoomend', () => {
     function buildFilterUI() {
       const extraAreas = [...new Set(SAMPLE_ITEMS.map(s => normalizeArea(s.area)).filter(a => a && !AREA_ORDER.includes(a)))];
       const allAreas = [...AREA_ORDER, ...extraAreas];
-      // 地図上のエリア切替は「市外」を除外してスッキリ表示
       const mapAreas = allAreas.filter(a => a !== '市外');
 
       const mapAreaContainer = document.getElementById('mapAreaPills');
@@ -2668,9 +2150,6 @@ map.on('zoomend', () => {
         btn.addEventListener('click', () => selectArea(btn.dataset.area));
       });
 
-      document.querySelectorAll('#catTabs .cat-tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => jumpToAccordion(btn.dataset.cat));
-      });
       document.querySelectorAll('#dockCats .dock-cat-btn').forEach(btn => {
         btn.addEventListener('click', () => jumpToAccordion(btn.dataset.cat));
       });
@@ -2685,38 +2164,13 @@ map.on('zoomend', () => {
       });
     }
 
-
     function isRegionalBenefit(item) {
       const hasCoords = item.lat !== null && item.lng !== null && !isNaN(item.lat) && !isNaN(item.lng);
       return item.category === 'benefit' && (!hasCoords || normalizeArea(item.area) === '市外');
     }
 
-    // 優待施設は published のみ公開。draft・空欄・その他は非表示。
     function isPublicItem(item) {
       return item.category !== 'benefit' || String(item.status || '').trim().toLowerCase() === 'published';
-    }
-
-    function updateTabCounts() {
-      const baseList = SAMPLE_ITEMS.filter(item => {
-        if (!isPublicItem(item)) return false;
-        if (onlyAvailableToday && !isAvailableToday(item)) return false;
-        if (onlyFavorites && !favorites.has(item.id)) return false;
-        if (visitFilterMode === 'unvisited' && visitedSet.has(item.id)) return false;
-        if (visitFilterMode === 'visited' && !visitedSet.has(item.id)) return false;
-        if (selectedArea !== 'すべて' && normalizeArea(item.area) !== selectedArea) return false;
-        if (selectedStatus !== 'all' && item.category === 'flower' && item.status !== selectedStatus) return false;
-        return true;
-      });
-      const counts = {
-        all: baseList.length,
-        flower: baseList.filter(i => i.category === 'flower').length,
-        benefit: baseList.filter(i => i.category === 'benefit').length,
-        base: baseList.filter(i => BASE_CATS.has(i.category)).length
-      };
-      Object.entries(counts).forEach(([k, v]) => {
-        const el = document.getElementById(`tabCount-${k}`);
-        if (el) el.textContent = v;
-      });
     }
 
     function getFilteredItems() {
@@ -2726,11 +2180,6 @@ map.on('zoomend', () => {
         if (onlyFavorites && !favorites.has(item.id)) return false;
         if (visitFilterMode === 'unvisited' && visitedSet.has(item.id)) return false;
         if (visitFilterMode === 'visited' && !visitedSet.has(item.id)) return false;
-        if (selectedCat === 'base') {
-          if (!BASE_CATS.has(item.category)) return false;
-        } else if (selectedCat !== 'all' && item.category !== selectedCat) {
-          return false;
-        }
         if (selectedArea !== 'すべて' && normalizeArea(item.area) !== selectedArea) return false;
         if (selectedStatus !== 'all' && item.category === 'flower' && item.status !== selectedStatus) return false;
         return true;
@@ -2759,7 +2208,6 @@ map.on('zoomend', () => {
       if (onlyFavorites) parts.push('♥ お気に入り');
       if (visitFilterMode === 'unvisited') parts.push('まだ行ってない');
       if (visitFilterMode === 'visited') parts.push('行ったところ');
-      if (selectedCat !== 'all') parts.push(CAT_META[selectedCat].label);
       if (selectedArea !== 'すべて') parts.push(selectedArea);
       if (selectedStatus === 'published') parts.push('公開中のみ');
       if (selectedStatus === 'ready') parts.push('準備中のみ');
@@ -2783,8 +2231,7 @@ map.on('zoomend', () => {
       openBtn.classList.toggle('has-filter', extraCount > 0);
     }
 
-      function render(preserveMapView = false) {
-      updateTabCounts();
+    function render(preserveMapView = false) {
       const filtered = getFilteredItems();
       const regionalItems = filtered.filter(isRegionalBenefit);
       const pickupItems = filtered.filter(item => PICKUP_CATS.has(item.category));
@@ -2793,20 +2240,16 @@ map.on('zoomend', () => {
       const benefitItems = filtered.filter(item => item.category === 'benefit' && !isRegionalBenefit(item));
       const mainItems = [...flowerItems, ...benefitItems];
 
-      // 地図ピンは現在選択中のタブに連動 ＋ ベース（植物園・サテライト・シャトルバス・PICK UP）は常時表示（チェックでON/OFF可）
       const tabMapItems = [...mainItems, ...pickupItems, ...accessItems].filter(i => i.lat !== null && i.lng !== null);
       const baseMapItems = showBaseOnMap
-  ? SAMPLE_ITEMS.filter(i =>
-      isPublicItem(i) &&
-      BASE_CATS.has(i.category) &&
-      i.lat !== null &&
-      i.lng !== null &&
-      (
-        selectedArea === 'すべて' ||
-        normalizeArea(i.area) === selectedArea
-      )
-    )
-  : [];
+        ? SAMPLE_ITEMS.filter(i =>
+            isPublicItem(i) &&
+            BASE_CATS.has(i.category) &&
+            i.lat !== null &&
+            i.lng !== null &&
+            (selectedArea === 'すべて' || normalizeArea(i.area) === selectedArea)
+          )
+        : [];
       const seenMapIds = new Set();
       const mapItems = [];
       [...tabMapItems, ...baseMapItems].forEach(it => {
@@ -2820,7 +2263,7 @@ map.on('zoomend', () => {
 
       updateFilterStatusIndicators();
       updateVisitProgress();
-        renderMarkers(mapItems, preserveMapView);
+      renderMarkers(mapItems, preserveMapView);
       renderPickupSection(pickupItems);
       renderCards(flowerItems);
       document.getElementById('benefitContainer').innerHTML = benefitItems.map(buildCardHtml).join('');
@@ -2844,26 +2287,20 @@ map.on('zoomend', () => {
     }
 
     function renderBusSection(items) {
-      const sec = document.getElementById('accessSection');
       const container = document.getElementById('busContainer');
-      // 開閉状態は利用者が決めるため変更しない
       document.getElementById('busCountPill').textContent = `${items.length}件`;
       container.innerHTML = items.map(buildCardHtml).join('');
     }
+
     function renderRegionalSection(items) {
       const sec = document.getElementById('regionalSection');
       const container = document.getElementById('regionalContainer');
       const pill = document.getElementById('regionalCountPill');
       if (!sec || !container) return;
-
       const showSection = items.length > 0;
       sec.style.display = showSection ? 'block' : 'none';
       if (pill) pill.textContent = `${items.length}件`;
-      if (!showSection) {
-        container.innerHTML = '';
-        return;
-      }
-      container.innerHTML = items.map(buildCardHtml).join('');
+      container.innerHTML = showSection ? items.map(buildCardHtml).join('') : '';
     }
 
     function getGoogleMapsUrl(item) {
@@ -2895,28 +2332,19 @@ map.on('zoomend', () => {
         return '🚗 お車・公共交通機関で移動';
       }
       const km = calcDistanceKm(fromItem.lat, fromItem.lng, toItem.lat, toItem.lng);
-      const walkMin = Math.max(1, Math.round((km * 1.25) / 0.08)); // 分速80m・迂回係数1.25
-      if (km < 0.65) {
-        return `🚶 徒歩 約${walkMin}分`;
-      } else if (km < 1.8) {
-        return `🚶 徒歩 約${walkMin}分 / 🚌 バスも便利`;
-      } else {
-        return `🚌 シャトルバス / 🚇 地下鉄・西鉄バスで移動（約${km.toFixed(1)}km）`;
-      }
+      const walkMin = Math.max(1, Math.round((km * 1.25) / 0.08));
+      if (km < 0.65) return `🚶 徒歩 約${walkMin}分`;
+      if (km < 1.8) return `🚶 徒歩 約${walkMin}分 / 🚌 バスも便利`;
+      return `🚌 シャトルバス / 🚇 地下鉄・西鉄バスで移動（約${km.toFixed(1)}km）`;
     }
 
     function getGoogleDirectionsUrl(fromItem, toItem, travelmode = 'transit') {
       if (!fromItem || !toItem) return '';
       const hasFromCoords = fromItem.lat !== null && fromItem.lng !== null && !isNaN(fromItem.lat) && !isNaN(fromItem.lng);
       const hasToCoords = toItem.lat !== null && toItem.lng !== null && !isNaN(toItem.lat) && !isNaN(toItem.lng);
-      const origin = hasFromCoords
-        ? `${fromItem.lat},${fromItem.lng}`
-        : [fromItem.name, fromItem.location_detail].filter(Boolean).join(' ');
-      const destination = hasToCoords
-        ? `${toItem.lat},${toItem.lng}`
-        : [toItem.name, toItem.location_detail].filter(Boolean).join(' ');
-      const mode = encodeURIComponent(travelmode);
-      return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}&travelmode=${mode}`;
+      const origin = hasFromCoords ? `${fromItem.lat},${fromItem.lng}` : [fromItem.name, fromItem.location_detail].filter(Boolean).join(' ');
+      const destination = hasToCoords ? `${toItem.lat},${toItem.lng}` : [toItem.name, toItem.location_detail].filter(Boolean).join(' ');
+      return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}&travelmode=${encodeURIComponent(travelmode)}`;
     }
 
     function getCourseFullDirectionsUrl(stopItems) {
@@ -2951,9 +2379,7 @@ map.on('zoomend', () => {
       sec.classList.add('open');
       document.body.classList.toggle('mycourse-mode', selectedCourse === 'custom');
 
-      const stopItems = course.stops
-        .map(id => SAMPLE_ITEMS.find(i => i.id === id))
-        .filter(Boolean);
+      const stopItems = course.stops.map(id => SAMPLE_ITEMS.find(i => i.id === id)).filter(Boolean);
       const doneCount = course.stops.filter(id => visitedSet.has(id)).length;
 
       titleEl.innerHTML = `${escapeHtml(course.name)} <span class="count-pill">${escapeHtml(course.duration)} / 達成 ${doneCount}/${course.stops.length}</span>`;
@@ -3022,24 +2448,14 @@ map.on('zoomend', () => {
         renderCourseTimeline(null);
         return;
       }
-
       const stopItems = course.stops
         .map(id => SAMPLE_ITEMS.find(i => i.id === id))
         .filter(item => item && item.lat !== null && item.lng !== null && !isNaN(item.lat) && !isNaN(item.lng));
-
       if (stopItems.length >= 2) {
-        const latlngs = stopItems.map(p => [p.lat, p.lng]);
-        L.polyline(latlngs, {
-          color: course.color,
-          weight: 5,
-          opacity: 0.65,
-          dashArray: '8, 9',
-          lineCap: 'round',
-          lineJoin: 'round',
-          interactive: false
+        L.polyline(stopItems.map(p => [p.lat, p.lng]), {
+          color: course.color, weight: 5, opacity: 0.65, dashArray: '8, 9', lineCap: 'round', lineJoin: 'round', interactive: false
         }).addTo(courseLayerGroup);
       }
-
       const doneCount = course.stops.filter(id => visitedSet.has(id)).length;
       if (infoChip) {
         infoChip.style.display = 'inline-flex';
@@ -3057,12 +2473,12 @@ map.on('zoomend', () => {
 
     function getFlowerIllustrationDataUri(typeIdx) {
       const palettes = [
-        { petal: '#F06292', center: '#FFE082', leaf: '#66BB6A' }, // ピンク
-        { petal: '#FF7043', center: '#FFF59D', leaf: '#81C784' }, // オレンジ
-        { petal: '#BA68C8', center: '#FFE082', leaf: '#66BB6A' }, // ラベンダー
-        { petal: '#FFD54F', center: '#8D6E63', leaf: '#4CAF50' }, // イエロー
-        { petal: '#EC407A', center: '#FFFFFF', leaf: '#66BB6A' }, // マゼンタ
-        { petal: '#64B5F6', center: '#FFE082', leaf: '#81C784' }  // ネモフィラ
+        { petal: '#F06292', center: '#FFE082', leaf: '#66BB6A' },
+        { petal: '#FF7043', center: '#FFF59D', leaf: '#81C784' },
+        { petal: '#BA68C8', center: '#FFE082', leaf: '#66BB6A' },
+        { petal: '#FFD54F', center: '#8D6E63', leaf: '#4CAF50' },
+        { petal: '#EC407A', center: '#FFFFFF', leaf: '#66BB6A' },
+        { petal: '#64B5F6', center: '#FFE082', leaf: '#81C784' }
       ];
       const p = palettes[typeIdx % palettes.length];
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">`
@@ -3079,45 +2495,26 @@ map.on('zoomend', () => {
       return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
     }
 
-   function renderVisitedTrail(visibleItems) {
+    function renderVisitedTrail(visibleItems) {
       trailLayerGroup.clearLayers();
       const zoom = map ? map.getZoom() : 13;
-      const spreadScale =
-  zoom <= 12 ? 25.0 :
-  zoom <= 13 ? 10.0 :
-  zoom <= 14 ? 4.0 :
-  zoom <= 15 ? 3.0 :
-  1.5;
-
+      const spreadScale = zoom <= 12 ? 25.0 : zoom <= 13 ? 10.0 : zoom <= 14 ? 4.0 : zoom <= 15 ? 3.0 : 1.5;
       const visibleIds = new Set((visibleItems || []).map(i => i.id));
       const bloomPoints = visitedOrder
         .filter(id => visibleIds.has(id))
         .map(id => SAMPLE_ITEMS.find(i => i.id === id))
         .filter(item => item && item.lat !== null && item.lng !== null && !isNaN(item.lat) && !isNaN(item.lng));
-
       if (bloomPoints.length === 0) return;
 
       const totalVisited = visitedOrder.length;
-      const flowersPerSpot =
-  zoom <= 12 ? 3 :
-  zoom <= 13 ? 4 :
-  zoom <= 14 ? 8 :
-  zoom <= 15 ? 10 :
-  zoom <= 17 ? 10 :
-  Math.min(50, 30 + Math.floor(totalVisited * 2));
+      const flowersPerSpot = zoom <= 12 ? 3 : zoom <= 13 ? 4 : zoom <= 14 ? 8 : zoom <= 15 ? 10 : zoom <= 17 ? 10 : Math.min(50, 30 + Math.floor(totalVisited * 2));
 
       bloomPoints.forEach((pt, pIdx) => {
         if (zoom >= 14) {
           L.circle([pt.lat, pt.lng], {
-            pane: 'flowerPane',
-            radius: 85 + Math.min(60, totalVisited * 6),
-            stroke: false,
-            fillColor: '#FCE4EC',
-            fillOpacity: 0.35,
-            interactive: false
+            pane: 'flowerPane', radius: 85 + Math.min(60, totalVisited * 6), stroke: false, fillColor: '#FCE4EC', fillOpacity: 0.35, interactive: false
           }).addTo(trailLayerGroup);
         }
-
         for (let k = 0; k < flowersPerSpot; k++) {
           const seedBase = (pt.lat * 1000 + pt.lng * 1000) + pIdx * 31 + k * 17;
           const angle = (k / flowersPerSpot) * Math.PI * 2 + seededRand(seedBase) * 0.4;
@@ -3125,7 +2522,6 @@ map.on('zoomend', () => {
           const distLng = (0.00035 + seededRand(seedBase + 2) * 0.00078) * spreadScale * Math.cos(angle);
           const sizePx = zoom <= 12 ? 22 : (28 + Math.floor(seededRand(seedBase + 4) * 10));
           const src = getFlowerIllustrationDataUri(pIdx + k);
-
           const popClass = pt.id === lastBloomedId ? ' class="bloom-pop"' : '';
           const delayStyle = pt.id === lastBloomedId ? ` style="animation-delay:${k * 35}ms;"` : '';
           const flowerIcon = L.divIcon({
@@ -3134,11 +2530,7 @@ map.on('zoomend', () => {
             iconSize: [sizePx, sizePx],
             iconAnchor: [sizePx / 2, sizePx / 2]
           });
-          L.marker([pt.lat + distLat, pt.lng + distLng], {
-            pane: 'flowerPane',
-            icon: flowerIcon,
-            interactive: false
-          }).addTo(trailLayerGroup);
+          L.marker([pt.lat + distLat, pt.lng + distLng], { pane: 'flowerPane', icon: flowerIcon, interactive: false }).addTo(trailLayerGroup);
         }
       });
     }
@@ -3166,7 +2558,6 @@ map.on('zoomend', () => {
       });
     }
 
-    // 広域表示のときだけ近い座標の特出しバナーをずらし、ズームイン時は実座標へ戻す
     function updateFeaturedOffsets() {
       if (!map || featuredMarkerRecords.length === 0) return;
       const isLg = map.getZoom() >= 14;
@@ -3180,28 +2571,29 @@ map.on('zoomend', () => {
       });
     }
 
-      function buildSpotPopupHtml(item) {
-        const id = escapeHtml(item.id);
-        const visited = visitedSet.has(item.id);
-        return `
-          <div style="font-family:'Noto Sans JP',sans-serif; min-width:210px; max-width:270px;">
-            <div style="font-weight:800;font-size:11.5px;color:#555;">
-              ${item.category === 'benefit' ? getTicketSvg('#6B4B00', '#FFFDF5').replace('pin-ticket-svg', 'ticket-icon-inline') : ''}${escapeHtml(CAT_META[item.category].label)}${item.no ? ' No.' + escapeHtml(item.no) : ''}｜${escapeHtml(item.area)}
+    function buildSpotPopupHtml(item) {
+      const id = escapeHtml(item.id);
+      const visited = visitedSet.has(item.id);
+      return `
+        <div style="font-family:'Noto Sans JP',sans-serif; min-width:210px; max-width:270px;">
+          <div style="font-weight:800;font-size:11.5px;color:#555;">
+            ${item.category === 'benefit' ? getTicketSvg('#6B4B00', '#FFFDF5').replace('pin-ticket-svg', 'ticket-icon-inline') : ''}${escapeHtml(CAT_META[item.category].label)}${item.no ? ' No.' + escapeHtml(item.no) : ''}｜${escapeHtml(item.area)}
+          </div>
+          <div style="font-weight:800;font-size:14px;margin:3px 0 5px;">${escapeHtml(item.name)}</div>
+          ${item.benefit ? `<div style="font-size:11.5px;background:#FFF8E1;border-radius:6px;padding:4px 6px;margin-bottom:5px;color:#6B4B00;">🎁 ${escapeHtml(item.benefit)}</div>` : ''}
+          ${formatPeriodText(item) ? `<div style="font-size:11px;color:#6B4B00;margin-bottom:3px;">📅 ${escapeHtml(formatPeriodText(item))}</div>` : ''}
+          ${item.location_detail ? `<div style="font-size:11.5px;color:#446B2B;margin-bottom:6px;">📍 ${escapeHtml(item.location_detail)}</div>` : ''}
+          <div class="popup-actions">
+            <div class="popup-actions-row">
+              <button type="button" class="visited-btn ${visited ? 'active' : ''}" aria-pressed="${visited}" onclick="toggleVisited('${id}')">${visited ? '🌸 行ったよ！' : '行ったよ！'}</button>
+              <button type="button" class="popup-detail-btn" onclick="scrollToCard('${id}')">🔎 詳しく</button>
             </div>
-            <div style="font-weight:800;font-size:14px;margin:3px 0 5px;">${escapeHtml(item.name)}</div>
-            ${item.benefit ? `<div style="font-size:11.5px;background:#FFF8E1;border-radius:6px;padding:4px 6px;margin-bottom:5px;color:#6B4B00;">🎁 ${escapeHtml(item.benefit)}</div>` : ''}
-            ${formatPeriodText(item) ? `<div style="font-size:11px;color:#6B4B00;margin-bottom:3px;">📅 ${escapeHtml(formatPeriodText(item))}</div>` : ''}
-            ${item.location_detail ? `<div style="font-size:11.5px;color:#446B2B;margin-bottom:6px;">📍 ${escapeHtml(item.location_detail)}</div>` : ''}
-            <div class="popup-actions">
-              <div class="popup-actions-row">
-                <button type="button" class="visited-btn ${visited ? 'active' : ''}" aria-pressed="${visited}" onclick="toggleVisited('${id}')">${visited ? '🌸 行ったよ！' : '行ったよ！'}</button>
-                <button type="button" class="popup-detail-btn" onclick="scrollToCard('${id}')">🔎 詳しく</button>
-              </div>
-              <a class="popup-gmap-btn" href="${getGoogleMapsUrl(item)}" target="_blank" rel="noopener noreferrer">📍 地図 ↗</a>
-            </div>
-          </div>`;
-      }
-function renderMarkers(items, preserveMapView = false) {
+            <a class="popup-gmap-btn" href="${getGoogleMapsUrl(item)}" target="_blank" rel="noopener noreferrer">📍 地図 ↗</a>
+          </div>
+        </div>`;
+    }
+
+    function renderMarkers(items, preserveMapView = false) {
       lastRenderedMapItems = Array.isArray(items) ? items : [];
       markerLayerGroup.clearLayers();
       markersById = {};
@@ -3209,14 +2601,12 @@ function renderMarkers(items, preserveMapView = false) {
 
       renderModelCourse();
       renderVisitedTrail(items);
-
       featuredMarkerRecords = [];
 
       items.forEach(item => {
         if (item.lat === null || item.lng === null || isNaN(item.lat) || isNaN(item.lng)) return;
 
         const isVisited = visitedSet.has(item.id);
-        const visitNum = getVisitOrderNumber(item.id);
         const isFeaturedBanner = String(item.pin_type || '').toLowerCase() === 'featured' && item.image;
 
         if (isFeaturedBanner) {
@@ -3238,14 +2628,8 @@ function renderMarkers(items, preserveMapView = false) {
             zIndexOffset: activeFrontId === item.id ? 2000 : 600
           }).bindPopup(buildSpotPopupHtml(item)).addTo(markerLayerGroup);
           marker.on('click', () => bringMarkerToFront(item.id));
-
           markersById[item.id] = marker;
-          featuredMarkerRecords.push({
-            id: item.id,
-            lat: item.lat,
-            lng: item.lng,
-            marker
-          });
+          featuredMarkerRecords.push({ id: item.id, lat: item.lat, lng: item.lng, marker });
           bounds.push([item.lat, item.lng]);
           return;
         }
@@ -3272,9 +2656,7 @@ function renderMarkers(items, preserveMapView = false) {
         const courseStopIdx = (selectedCourse !== 'none' && MODEL_COURSES[selectedCourse])
           ? MODEL_COURSES[selectedCourse].stops.indexOf(item.id)
           : -1;
-        const actualCourseBadge = courseStopIdx >= 0
-          ? `<span class="course-order-badge">${courseStopIdx + 1}</span>`
-          : '';
+        const actualCourseBadge = courseStopIdx >= 0 ? `<span class="course-order-badge">${courseStopIdx + 1}</span>` : '';
 
         if (isVisited) {
           pinClass += ' visited-pin';
@@ -3293,107 +2675,87 @@ function renderMarkers(items, preserveMapView = false) {
           pinHtml = `<span>${pinHtml}</span>${actualCourseBadge}`;
         }
 
-        const icon = L.divIcon({
-          className: pinClass,
-          html: pinHtml,
-          iconSize: size,
-          iconAnchor: [size[0] / 2, size[1] / 2]
-        });
-
+        const icon = L.divIcon({ className: pinClass, html: pinHtml, iconSize: size, iconAnchor: [size[0] / 2, size[1] / 2] });
         const marker = L.marker([item.lat, item.lng], { icon }).bindPopup(buildSpotPopupHtml(item));
         marker.addTo(markerLayerGroup);
         markersById[item.id] = marker;
         bounds.push([item.lat, item.lng]);
       });
 
-        if (bounds.length > 0 && !preserveMapView && !hasInitialFitBounds) {
-          map.fitBounds(bounds, { padding: [46, 36], maxZoom: 15 });
-          hasInitialFitBounds = true;
-        }
+      if (bounds.length > 0 && !preserveMapView && !hasInitialFitBounds) {
+        map.fitBounds(bounds, { padding: [46, 36], maxZoom: 15 });
+        hasInitialFitBounds = true;
+      }
       updateFeaturedOffsets();
     }
 
-    function buildCardHtml(item, inTimeline = false) {
-        const isFlowerReady = item.category === 'flower' && item.status !== 'published';
-        const hasCoords = item.lat !== null && item.lng !== null && !isNaN(item.lat) && !isNaN(item.lng);
+    function buildCardHtml(item) {
+      const isFlowerReady = item.category === 'flower' && item.status !== 'published';
+      const hasCoords = item.lat !== null && item.lng !== null && !isNaN(item.lat) && !isNaN(item.lng);
+      const badgeText = item.category === 'flower'
+        ? `🌸 No.${escapeHtml(item.no)}`
+        : (item.category === 'benefit'
+            ? `${getTicketSvg('#2B2100', '#FFFDF5').replace('pin-ticket-svg', 'ticket-icon-inline')}${escapeHtml(CAT_META[item.category].label)}`
+            : escapeHtml(CAT_META[item.category].label));
+      const mediaClass = isFlowerReady ? 'ready' : item.category;
+      const locClass = item.category === 'bus' ? 'spot-location bus-loc' : (item.category === 'satellite' ? 'spot-location sat-loc' : 'spot-location');
+      const benefitHtml = item.benefit ? `<div class="benefit-box"><strong>🎁 チケット優待特典</strong>${escapeHtml(item.benefit)}</div>` : '';
+      const creditHtml = (item.designer || item.contractor)
+        ? `<div class="credit-box">
+             ${item.designer ? `<div><strong>デザイン：</strong>${escapeHtml(item.designer)}</div>` : ''}
+             ${item.contractor ? `<div><strong>施工：</strong>${escapeHtml(item.contractor)}</div>` : ''}
+           </div>`
+        : '';
 
-        const badgeText = item.category === 'flower'
-          ? `🌸 No.${escapeHtml(item.no)}`
-          : (item.category === 'benefit'
-              ? `${getTicketSvg('#2B2100', '#FFFDF5').replace('pin-ticket-svg', 'ticket-icon-inline')}${escapeHtml(CAT_META[item.category].label)}`
-              : escapeHtml(CAT_META[item.category].label));
-
-        const mediaClass = isFlowerReady ? 'ready' : item.category;
-        const locClass = item.category === 'bus' ? 'spot-location bus-loc'
-          : (item.category === 'satellite' ? 'spot-location sat-loc' : 'spot-location');
-
-        const benefitHtml = item.benefit
-          ? `<div class="benefit-box"><strong>🎁 チケット優待特典</strong>${escapeHtml(item.benefit)}</div>`
-          : '';
-
-        const creditHtml = (item.designer || item.contractor)
-          ? `<div class="credit-box">
-               ${item.designer ? `<div><strong>デザイン：</strong>${escapeHtml(item.designer)}</div>` : ''}
-               ${item.contractor ? `<div><strong>施工：</strong>${escapeHtml(item.contractor)}</div>` : ''}
-             </div>`
-          : '';
-
-        return `
-          <article class="spot-card cat-${escapeHtml(item.category)} ${visitedSet.has(item.id) ? 'is-visited' : ''}" id="card-${escapeHtml(item.id)}">
-            <div class="card-top-bar">
-              <span class="cat-badge ${escapeHtml(item.category)} ${isFlowerReady ? 'ready' : ''}">${badgeText}</span>
-              <div class="card-meta-right">
-                ${(item._distKm !== undefined && item._distKm !== null) ? `<span class="dist-badge">ここから ${formatDistance(item._distKm)}</span>` : ''}
-                <span class="tag" onclick="selectArea('${escapeHtml(item.area)}')">${escapeHtml(item.area)}</span>
-                ${!hasCoords ? '<span class="tag no-pin">カードのみ</span>' : ''}
-                <button type="button" class="fav-btn ${favorites.has(item.id) ? 'active' : ''}" onclick="toggleFavorite('${escapeHtml(item.id)}')" aria-label="お気に入り切替" title="お気に入り">${favorites.has(item.id) ? '♥' : '♡'}</button>
-              </div>
+      return `
+        <article class="spot-card cat-${escapeHtml(item.category)} ${visitedSet.has(item.id) ? 'is-visited' : ''}" id="card-${escapeHtml(item.id)}">
+          <div class="card-top-bar">
+            <span class="cat-badge ${escapeHtml(item.category)} ${isFlowerReady ? 'ready' : ''}">${badgeText}</span>
+            <div class="card-meta-right">
+              ${(item._distKm !== undefined && item._distKm !== null) ? `<span class="dist-badge">ここから ${formatDistance(item._distKm)}</span>` : ''}
+              <span class="tag" onclick="selectArea('${escapeHtml(item.area)}')">${escapeHtml(item.area)}</span>
+              ${!hasCoords ? '<span class="tag no-pin">カードのみ</span>' : ''}
+              <button type="button" class="fav-btn ${favorites.has(item.id) ? 'active' : ''}" onclick="toggleFavorite('${escapeHtml(item.id)}')" aria-label="お気に入り切替" title="お気に入り">${favorites.has(item.id) ? '♥' : '♡'}</button>
             </div>
-            <div class="media-box">
-              ${item.image
-                ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="this.remove(); this.nextElementSibling.style.display='flex';" />`
-                : ''}
-              <div class="sample-photo-art ${mediaClass}" style="${item.image ? 'display:none;' : ''}">
-                <div class="sample-emoji">${escapeHtml(item.emoji)}</div>
-                <div class="sample-label">${escapeHtml(item.label)}</div>
-                ${isFlowerReady && item.open_note ? `<div class="sample-sub">${escapeHtml(item.open_note)}</div>` : ''}
-              </div>
+          </div>
+          <div class="media-box">
+            ${item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="this.remove(); this.nextElementSibling.style.display='flex';" />` : ''}
+            <div class="sample-photo-art ${mediaClass}" style="${item.image ? 'display:none;' : ''}">
+              <div class="sample-emoji">${escapeHtml(item.emoji)}</div>
+              <div class="sample-label">${escapeHtml(item.label)}</div>
+              ${isFlowerReady && item.open_note ? `<div class="sample-sub">${escapeHtml(item.open_note)}</div>` : ''}
             </div>
-            <div class="card-body">
-              <h3 class="spot-name">${escapeHtml(item.name)}</h3>
-              ${item.location_detail ? `<div class="${locClass}">📍 ${escapeHtml(item.location_detail)}</div>` : ''}
-              ${benefitHtml}
-              ${item.description ? `<p class="spot-desc">${escapeHtml(item.description)}</p>` : ''}
-              ${creditHtml}
-              <div class="card-footer">
-<div class="card-schedule">
-                  ${formatPeriodText(item) ? `<span>📅 ${escapeHtml(formatPeriodText(item))} ${(parseIsoDateLocal(item.period_start) || parseIsoDateLocal(item.period_end)) ? (isAvailableToday(item) ? '<span class="period-active-tag">（今日OK）</span>' : '<span class="period-inactive-tag">（期間外）</span>') : '<span class="period-inactive-tag">（日程未定）</span>'}</span>` : ''}
-                  ${item.hours ? `<span>🕒 ${escapeHtml(item.hours)}</span>` : ''}
-                </div>
-                <div class="card-footer-actions">
-                  <button type="button" class="visited-btn ${visitedSet.has(item.id) ? 'active' : ''}" aria-pressed="${visitedSet.has(item.id)}" onclick="toggleVisited('${escapeHtml(item.id)}')">${visitedSet.has(item.id) ? '🌸 行ったよ！' : '行ったよ！'}</button>
-                  ${hasCoords
-                    ? `<button class="map-btn" onclick="focusOnMap('${escapeHtml(item.id)}')">地図で見る</button>`
-                    : `<span class="no-map-note">市外エリア</span>`}
-                  <a class="gmap-link-btn" href="${getGoogleMapsUrl(item)}" target="_blank" rel="noopener noreferrer">Googleマップ↗</a>
-                </div>
-                ${(() => {
-                  const inCustom = customCourseStops.includes(item.id);
-                  return `<button type="button" class="course-add-btn ${inCustom ? 'added' : ''}" onclick="toggleCustomCourseStop('${escapeHtml(item.id)}')">${inCustom ? '✓ マイコースから外す' : '＋ マイコースに追加'}</button>`;
-                })()}
+          </div>
+          <div class="card-body">
+            <h3 class="spot-name">${escapeHtml(item.name)}</h3>
+            ${item.location_detail ? `<div class="${locClass}">📍 ${escapeHtml(item.location_detail)}</div>` : ''}
+            ${benefitHtml}
+            ${item.description ? `<p class="spot-desc">${escapeHtml(item.description)}</p>` : ''}
+            ${creditHtml}
+            <div class="card-footer">
+              <div class="card-schedule">
+                ${formatPeriodText(item) ? `<span>📅 ${escapeHtml(formatPeriodText(item))} ${(parseIsoDateLocal(item.period_start) || parseIsoDateLocal(item.period_end)) ? (isAvailableToday(item) ? '<span class="period-active-tag">（今日OK）</span>' : '<span class="period-inactive-tag">（期間外）</span>') : '<span class="period-inactive-tag">（日程未定）</span>'}</span>` : ''}
+                ${item.hours ? `<span>🕒 ${escapeHtml(item.hours)}</span>` : ''}
               </div>
+              <div class="card-footer-actions">
+                <button type="button" class="visited-btn ${visitedSet.has(item.id) ? 'active' : ''}" aria-pressed="${visitedSet.has(item.id)}" onclick="toggleVisited('${escapeHtml(item.id)}')">${visitedSet.has(item.id) ? '🌸 行ったよ！' : '行ったよ！'}</button>
+                ${hasCoords ? `<button class="map-btn" onclick="focusOnMap('${escapeHtml(item.id)}')">地図で見る</button>` : `<span class="no-map-note">市外エリア</span>`}
+                <a class="gmap-link-btn" href="${getGoogleMapsUrl(item)}" target="_blank" rel="noopener noreferrer">Googleマップ↗</a>
+              </div>
+              ${(() => {
+                const inCustom = customCourseStops.includes(item.id);
+                return `<button type="button" class="course-add-btn ${inCustom ? 'added' : ''}" onclick="toggleCustomCourseStop('${escapeHtml(item.id)}')">${inCustom ? '✓ マイコースから外す' : '＋ マイコースに追加'}</button>`;
+              })()}
             </div>
-          </article>
-        `;
+          </div>
+        </article>
+      `;
     }
 
     function renderCards(items) {
       const container = document.getElementById('spotContainer');
       if (items.length === 0) {
-        const msg = selectedCat === 'base' ? '会場・アクセス情報は下の専用枠に表示しています。' : selectedCat === 'benefit'
-          ? 'この条件に一致する市内の優待施設はありません（市外・周辺エリアがある場合は下に別枠表示されます）。'
-          : '条件に一致するスポットがありません。タブや下のフローティングバーから条件を変更してください。';
-        container.innerHTML = `<div class="state-msg">${msg}</div>`;
+        container.innerHTML = '<div class="state-msg">条件に一致するスポットがありません。下のフローティングバーから条件を変更してください。</div>';
         return;
       }
       container.innerHTML = items.map(buildCardHtml).join('');
@@ -3421,20 +2783,14 @@ function renderMarkers(items, preserveMapView = false) {
       setTimeout(() => card.classList.remove('highlight'), 2600);
     }
 
-    // ドロワー開閉
     const filterDrawer = document.getElementById('filterDrawer');
-    document.getElementById('openDrawerBtn').addEventListener('click', () => {
-      filterDrawer.classList.toggle('open');
-    });
-    document.getElementById('closeDrawerBtn').addEventListener('click', () => {
-      filterDrawer.classList.remove('open');
-    });
+    document.getElementById('openDrawerBtn').addEventListener('click', () => filterDrawer.classList.toggle('open'));
+    document.getElementById('closeDrawerBtn').addEventListener('click', () => filterDrawer.classList.remove('open'));
     document.getElementById('jumpMapBtn').addEventListener('click', () => {
       filterDrawer.classList.remove('open');
       document.getElementById('mapSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
 
-    // マップNo.検索（花装飾の番号へジャンプ）
     document.getElementById('noSearchForm').addEventListener('submit', e => {
       e.preventDefault();
       const val = document.getElementById('noInput').value.trim().replace(/[^0-9]/g, '');
@@ -3453,46 +2809,18 @@ function renderMarkers(items, preserveMapView = false) {
     });
 
     function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
-   const toggleBasePinsEl = document.getElementById('toggleBasePins');
-    if (toggleBasePinsEl) {
-      toggleBasePinsEl.addEventListener('change', (e) => {
-        showBaseOnMap = !!e.target.checked;
-        render();
-      });
-    }
     document.getElementById('locateBtn').addEventListener('click', () => locateUser(true));
     document.getElementById('sortDistBtn').addEventListener('click', () => {
-      if (!userPos) {
-        locateUser(true);
-      } else {
-        sortByDistance = !sortByDistance;
-        render();
-      }
+      if (!userPos) locateUser(true);
+      else { sortByDistance = !sortByDistance; render(); }
     });
-    document.getElementById('todayOnlyBtn').addEventListener('click', () => {
-      onlyAvailableToday = !onlyAvailableToday;
-      render();
-    });
-    document.getElementById('favOnlyBtn').addEventListener('click', () => {
-      onlyFavorites = !onlyFavorites;
-      render();
-    });
-    document.getElementById('unvisitedOnlyBtn').addEventListener('click', () => {
-      visitFilterMode = visitFilterMode === 'unvisited' ? 'all' : 'unvisited';
-      render();
-    });
-    document.getElementById('visitedOnlyBtn').addEventListener('click', () => {
-      visitFilterMode = visitFilterMode === 'visited' ? 'all' : 'visited';
-      render();
-    });
+    document.getElementById('todayOnlyBtn').addEventListener('click', () => { onlyAvailableToday = !onlyAvailableToday; render(); });
+    document.getElementById('favOnlyBtn').addEventListener('click', () => { onlyFavorites = !onlyFavorites; render(); });
+    document.getElementById('unvisitedOnlyBtn').addEventListener('click', () => { visitFilterMode = visitFilterMode === 'unvisited' ? 'all' : 'unvisited'; render(); });
+    document.getElementById('visitedOnlyBtn').addEventListener('click', () => { visitFilterMode = visitFilterMode === 'visited' ? 'all' : 'visited'; render(); });
     document.getElementById('resetVisitBtn').addEventListener('click', resetVisited);
 
     function bindCoursePills() {
@@ -3508,9 +2836,7 @@ function renderMarkers(items, preserveMapView = false) {
               .map(id => SAMPLE_ITEMS.find(i => i.id === id))
               .filter(it => it && it.lat !== null && it.lng !== null)
               .map(it => [it.lat, it.lng]);
-            if (pts.length > 0) {
-              map.fitBounds(pts, { padding: [56, 46], maxZoom: 15 });
-            }
+            if (pts.length > 0) map.fitBounds(pts, { padding: [56, 46], maxZoom: 15 });
           }
         });
       });
@@ -3523,14 +2849,10 @@ function renderMarkers(items, preserveMapView = false) {
       container.innerHTML =
         `<span style="font-size:12px; font-weight:800; color:var(--text-sub); margin-right:2px;">コース：</span>` +
         `<button type="button" class="course-pill ${selectedCourse === 'none' ? 'active' : ''}" data-course="none">コースなし</button>` +
-        entries.map(([key, c]) => {
-          const label = c.pillLabel || `${c.name}${c.duration ? `（${c.duration}）` : ''}`;
-          return `<button type="button" class="course-pill ${selectedCourse === key ? 'active' : ''}" data-course="${escapeHtml(key)}">${escapeHtml(label)}</button>`;
-        }).join('') +
+        entries.map(([key, c]) => `<button type="button" class="course-pill ${selectedCourse === key ? 'active' : ''}" data-course="${escapeHtml(key)}">${escapeHtml(c.pillLabel || `${c.name}${c.duration ? `（${c.duration}）` : ''}`)}</button>`).join('') +
         `<button type="button" class="course-pill ${selectedCourse === 'custom' ? 'active' : ''}" data-course="custom">✨ マイコースをつくる <span id="customCourseCount">(${customCourseStops.length})</span></button>`;
       bindCoursePills();
     }
-
     bindCoursePills();
 
     document.getElementById('expandMapBtn').addEventListener('click', () => {
@@ -3541,17 +2863,10 @@ function renderMarkers(items, preserveMapView = false) {
       btn.classList.toggle('active', !isCompact);
       btn.textContent = isCompact ? '⛶ 地図を大きくする' : '🗗 地図を小さくする';
       card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      setTimeout(() => {
-        if (map) map.invalidateSize();
-      }, 280);
+      setTimeout(() => { if (map) map.invalidateSize(); }, 280);
     });
 
-
-    // ============================================================
-    // 優待施設CSV（./benefits.csv）自動読み込み・差し替え
-    // ============================================================
     const BENEFITS_CSV_URL = './benefits.csv';
-
     function parseCsvText(text) {
       const clean = String(text || '').replace(/^\uFEFF/, '');
       const rows = [];
@@ -3560,17 +2875,17 @@ function renderMarkers(items, preserveMapView = false) {
         const ch = clean[i], next = clean[i + 1];
         if (inQuotes) {
           if (ch === '"' && next === '"') { cur += '"'; i++; }
-          else if (ch === '"') { inQuotes = false; }
-          else { cur += ch; }
+          else if (ch === '"') inQuotes = false;
+          else cur += ch;
         } else {
-          if (ch === '"') { inQuotes = true; }
+          if (ch === '"') inQuotes = true;
           else if (ch === ',') { row.push(cur); cur = ''; }
           else if (ch === '\n' || ch === '\r') {
             if (ch === '\r' && next === '\n') i++;
             row.push(cur); cur = '';
             if (row.some(v => v.trim() !== '')) rows.push(row);
             row = [];
-          } else { cur += ch; }
+          } else cur += ch;
         }
       }
       if (cur.length > 0 || row.length > 0) {
@@ -3586,43 +2901,28 @@ function renderMarkers(items, preserveMapView = false) {
       });
     }
 
-   function resolveBenefitImage(row, id) {
+    function resolveBenefitImage(row, id) {
       const raw = String(row.image ?? row.images ?? '').trim();
       if (raw) {
         if (/^(https?:\/\/|\/|\.\/|\.\.\/)/.test(raw)) return raw;
         return `./images/${raw}`;
       }
-      if (id && /^B-\d+$/i.test(id)) {
-        return `./images/${id.toUpperCase()}.webp`;
-      }
+      if (id && /^B-\d+$/i.test(id)) return `./images/${id.toUpperCase()}.webp`;
       return '';
     }
 
     function csvRowToBenefitItem(row, index) {
-      const rawLat = (row.lat ?? '').trim();
-      const rawLng = (row.lng ?? '').trim();
+      const rawLat = (row.lat ?? '').trim(), rawLng = (row.lng ?? '').trim();
       const latNum = (rawLat === '' || rawLat.toLowerCase() === 'null') ? null : Number(rawLat);
       const lngNum = (rawLng === '' || rawLng.toLowerCase() === 'null') ? null : Number(rawLng);
       const hasValidCoords = Number.isFinite(latNum) && Number.isFinite(lngNum);
       const id = (row.id || `B-CSV-${index + 1}`).trim();
       return {
-        id,
-        category: 'benefit',
-        no: '',
-        name: row.name || '優待施設',
-        area: normalizeArea(row.area || '天神'),
-        location_detail: row.location_detail || '',
-        benefit: row.benefit || '',
-        description: row.description || '',
-        period_start: row.period_start || '',
-        period_end: row.period_end || '',
-        hours: row.hours || '',
-        status: String(row.status || '').trim().toLowerCase(),
-        lat: hasValidCoords ? latNum : null,
-        lng: hasValidCoords ? lngNum : null,
-        emoji: row.emoji || '🎫',
-        label: row.label || 'チケット優待（CSV）',
-        image: resolveBenefitImage(row, id)
+        id, category: 'benefit', no: '', name: row.name || '優待施設', area: normalizeArea(row.area || '天神'),
+        location_detail: row.location_detail || '', benefit: row.benefit || '', description: row.description || '',
+        period_start: row.period_start || '', period_end: row.period_end || '', hours: row.hours || '',
+        status: String(row.status || '').trim().toLowerCase(), lat: hasValidCoords ? latNum : null, lng: hasValidCoords ? lngNum : null,
+        emoji: row.emoji || '🎫', label: row.label || 'チケット優待（CSV）', image: resolveBenefitImage(row, id)
       };
     }
 
@@ -3630,41 +2930,27 @@ function renderMarkers(items, preserveMapView = false) {
       try {
         const res = await fetch(BENEFITS_CSV_URL, { cache: 'no-store' });
         if (!res.ok) return;
-        const text = await res.text();
-        const parsed = parseCsvText(text).map(csvRowToBenefitItem).filter(item => item.name && isPublicItem(item));
+        const parsed = parseCsvText(await res.text()).map(csvRowToBenefitItem).filter(item => item.name && isPublicItem(item));
         if (parsed.length === 0) return;
-
         const nonBenefits = SAMPLE_ITEMS.filter(item => item.category !== 'benefit');
         SAMPLE_ITEMS.length = 0;
         SAMPLE_ITEMS.push(...nonBenefits, ...parsed);
-
         visitedOrder = loadVisited();
         visitedSet = new Set(visitedOrder);
         buildFilterUI();
         render();
-      } catch (e) {
-        // file:// 直開きやオフライン時は組み込みサンプルデータを維持
-      }
+      } catch (e) {}
     }
 
-
-    // ============================================================
-    // PICK UP CSV（./pickup.csv）自動読み込み・差し替え
-    // ============================================================
     const PICKUP_CSV_URL = './pickup.csv';
-
-    function resolvePickupImage(row, id) {
+    function resolvePickupImage(row) {
       const raw = String(row.image ?? row.images ?? '').trim();
-      if (raw) {
-        if (/^(https?:\/\/|\/|\.\/|\.\.\/)/.test(raw)) return raw;
-        return `./images/${raw}`;
-      }
+      if (raw) return /^(https?:\/\/|\/|\.\/|\.\.\/)/.test(raw) ? raw : `./images/${raw}`;
       return '';
     }
 
     function csvRowToPickupItem(row, index) {
-      const rawLat = (row.lat ?? '').trim();
-      const rawLng = (row.lng ?? '').trim();
+      const rawLat = (row.lat ?? '').trim(), rawLng = (row.lng ?? '').trim();
       const latNum = (rawLat === '' || rawLat.toLowerCase() === 'null') ? null : Number(rawLat);
       const lngNum = (rawLng === '' || rawLng.toLowerCase() === 'null') ? null : Number(rawLng);
       const hasValidCoords = Number.isFinite(latNum) && Number.isFinite(lngNum);
@@ -3672,23 +2958,12 @@ function renderMarkers(items, preserveMapView = false) {
       const cat = PICKUP_CATS.has(rawCat) ? rawCat : 'pickup';
       const id = (row.id || `P-CSV-${index + 1}`).trim();
       return {
-        id,
-        category: cat,
-        no: '',
-        name: row.name || 'PICK UP',
-        area: normalizeArea(row.area || '市内'),
-        location_detail: row.location_detail || '',
-        description: row.description || '',
-        period_start: row.period_start || '',
-        period_end: row.period_end || '',
-        hours: row.hours || '',
-        status: String(row.status || 'published').trim().toLowerCase(),
-        lat: hasValidCoords ? latNum : null,
-        lng: hasValidCoords ? lngNum : null,
+        id, category: cat, no: '', name: row.name || 'PICK UP', area: normalizeArea(row.area || '市内'),
+        location_detail: row.location_detail || '', description: row.description || '',
+        period_start: row.period_start || '', period_end: row.period_end || '', hours: row.hours || '',
+        status: String(row.status || 'published').trim().toLowerCase(), lat: hasValidCoords ? latNum : null, lng: hasValidCoords ? lngNum : null,
         emoji: row.emoji || (cat === 'venue' ? '💐' : (cat === 'satellite' ? '🎪' : '✨')),
-        label: row.label || 'PICK UP',
-        image: resolvePickupImage(row, id),
-        pin_type: String(row.pin_type || 'normal').trim().toLowerCase()
+        label: row.label || 'PICK UP', image: resolvePickupImage(row), pin_type: String(row.pin_type || 'normal').trim().toLowerCase()
       };
     }
 
@@ -3696,93 +2971,53 @@ function renderMarkers(items, preserveMapView = false) {
       try {
         const res = await fetch(PICKUP_CSV_URL, { cache: 'no-store' });
         if (!res.ok) return;
-        const text = await res.text();
-        const parsed = parseCsvText(text).map(csvRowToPickupItem).filter(item => item.name);
+        const parsed = parseCsvText(await res.text()).map(csvRowToPickupItem).filter(item => item.name);
         if (parsed.length === 0) return;
-
         const nonPickups = SAMPLE_ITEMS.filter(item => !PICKUP_CATS.has(item.category));
         SAMPLE_ITEMS.length = 0;
         SAMPLE_ITEMS.push(...nonPickups, ...parsed);
-
         visitedOrder = loadVisited();
         visitedSet = new Set(visitedOrder);
         buildFilterUI();
         render();
-      } catch (e) {
-        // file:// 直開きやオフライン時は組み込みサンプルデータを維持
-      }
+      } catch (e) {}
     }
 
-    // ============================================================
-    // モデルコースCSV（./courses.csv & ./course_stops.csv）自動読み込み
-    // ============================================================
     const COURSES_CSV_URL = './courses.csv';
     const COURSE_STOPS_CSV_URL = './course_stops.csv';
-
     async function loadCoursesFromCsv() {
       try {
-        const [cRes, sRes] = await Promise.all([
-          fetch(COURSES_CSV_URL, { cache: 'no-store' }),
-          fetch(COURSE_STOPS_CSV_URL, { cache: 'no-store' })
-        ]);
+        const [cRes, sRes] = await Promise.all([fetch(COURSES_CSV_URL, { cache: 'no-store' }), fetch(COURSE_STOPS_CSV_URL, { cache: 'no-store' })]);
         if (!cRes.ok || !sRes.ok) return;
         const [cText, sText] = await Promise.all([cRes.text(), sRes.text()]);
         const courseRows = parseCsvText(cText).filter(r => r.course_id && r.name);
         const stopRows = parseCsvText(sText).filter(r => r.course_id && r.spot_id);
         if (courseRows.length === 0) return;
-
         courseRows.sort((a, b) => (Number(a.sort_order) || 999) - (Number(b.sort_order) || 999));
-
         const nextCourses = {};
         courseRows.forEach(r => {
           const cid = r.course_id.trim();
-          const stopsForCourse = stopRows
-            .filter(s => s.course_id.trim() === cid)
-            .sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
-          const passes = String(r.passes || '')
-            .split('|')
-            .map(p => p.trim())
-            .filter(Boolean);
+          const stopsForCourse = stopRows.filter(s => s.course_id.trim() === cid).sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
           nextCourses[cid] = {
-            name: r.name.trim(),
-            pillLabel: r.name.trim(),
-            duration: (r.duration || '').trim(),
-            color: (r.color || '#2E7D32').trim(),
-            desc: (r.desc || '').trim(),
-            passes,
+            name: r.name.trim(), pillLabel: r.name.trim(), duration: (r.duration || '').trim(),
+            color: (r.color || '#2E7D32').trim(), desc: (r.desc || '').trim(),
+            passes: String(r.passes || '').split('|').map(p => p.trim()).filter(Boolean),
             stops: stopsForCourse.map(s => s.spot_id.trim()),
             moves: stopsForCourse.map(s => (s.move_hint || '').trim())
           };
         });
-
-        // MODEL_COURSES を差し替え
         Object.keys(MODEL_COURSES).forEach(k => delete MODEL_COURSES[k]);
         Object.assign(MODEL_COURSES, nextCourses);
-
-        // URLパラメータの course 指定を再評価
         const params = new URLSearchParams(window.location.search);
         const urlCourse = params.get('course');
-        if (urlCourse && MODEL_COURSES[urlCourse]) {
-          selectedCourse = urlCourse;
-        } else if (selectedCourse !== 'none' && selectedCourse !== 'custom' && !MODEL_COURSES[selectedCourse]) {
-          selectedCourse = 'none';
-        }
-
+        if (urlCourse && MODEL_COURSES[urlCourse]) selectedCourse = urlCourse;
+        else if (selectedCourse !== 'none' && selectedCourse !== 'custom' && !MODEL_COURSES[selectedCourse]) selectedCourse = 'none';
         renderCoursePills();
         render();
-      } catch (e) {
-        // file:// 直開きやオフライン時は組み込み MODEL_COURSES を維持
-      }
+      } catch (e) {}
     }
 
-    // ============================================================
-    // シャトルバス走行ルート（./shuttle_routes.geojson）読み込み・描画
-    // ============================================================
     const SHUTTLE_ROUTES_URL = './shuttle_routes.geojson';
-    let shuttleLayerGroup;
-    let shuttleFeatures = [];
-    let showShuttleRoute = true;
-
     function isInboundShuttleRoute(props = {}) {
       const id = String(props.id || '').trim().toLowerCase();
       if (id === 'ten_return' || id === 'hak_return') return true;
@@ -3790,8 +3025,7 @@ function renderMarkers(items, preserveMapView = false) {
       const dir = String(props.direction || '').trim().toLowerCase();
       if (dir === 'inbound' || dir === 'return') return true;
       if (dir === 'outbound' || dir === 'go') return false;
-      const name = String(props.name || '').toLowerCase();
-      return /return|inbound|復路|戻り/.test(name);
+      return /return|inbound|復路|戻り/.test(String(props.name || '').toLowerCase());
     }
 
     function getShuttleDefaultColor(props = {}) {
@@ -3808,55 +3042,23 @@ function renderMarkers(items, preserveMapView = false) {
       if (!shuttleLayerGroup) return;
       shuttleLayerGroup.clearLayers();
       if (!showShuttleRoute || shuttleFeatures.length === 0) return;
-
-      // 往路を先に描画し、復路を上に重ねる
-      const sorted = [...shuttleFeatures].sort((a, b) => {
-        const aIn = isInboundShuttleRoute(a.properties || {}) ? 1 : 0;
-        const bIn = isInboundShuttleRoute(b.properties || {}) ? 1 : 0;
-        return aIn - bIn;
-      });
-
+      const sorted = [...shuttleFeatures].sort((a, b) => (isInboundShuttleRoute(a.properties || {}) ? 1 : 0) - (isInboundShuttleRoute(b.properties || {}) ? 1 : 0));
       L.geoJSON({ type: 'FeatureCollection', features: sorted }, {
         style: f => {
           const props = f.properties || {};
           const inbound = isInboundShuttleRoute(props);
-          return {
-            color: getShuttleDefaultColor(props),
-            weight: inbound ? 2.0 : 2.0,
-            opacity: inbound ? 0.85 : 0.9,
-            dashArray: inbound ? '6, 8' : null,
-            lineCap: 'round',
-            lineJoin: 'round'
-          };
+          return { color: getShuttleDefaultColor(props), weight: 2.0, opacity: inbound ? 0.85 : 0.9, dashArray: inbound ? '6, 8' : null, lineCap: 'round', lineJoin: 'round' };
         },
         onEachFeature: (f, layer) => {
           const props = f.properties || {};
           const inbound = isInboundShuttleRoute(props);
-          const baseStyle = {
-            color: getShuttleDefaultColor(props),
-            weight: inbound ? 2.0 : 2.0,
-            opacity: inbound ? 0.85 : 0.9,
-            dashArray: inbound ? '6, 8' : null
-          };
+          const baseStyle = { color: getShuttleDefaultColor(props), weight: 2.0, opacity: inbound ? 0.85 : 0.9, dashArray: inbound ? '6, 8' : null };
           const dirLabel = inbound ? '帰り' : '行き';
           const name = props.name || props.id || 'シャトルバス走行ルート';
-          layer.bindPopup(
-            `<div style="font-family:'Noto Sans JP',sans-serif;font-size:12px;">
-              <strong>${escapeHtml(name)}</strong> <span style="color:#63585D;">[${dirLabel}]</span><br/>
-              <span style="color:#63585D;">※道路規制等により変更となる場合があります</span>
-            </div>`
-          );
-          layer.on('mouseover', () => {
-            layer.bringToFront();
-            layer.setStyle({ weight: 8, opacity: 1 });
-          });
-          layer.on('mouseout', () => {
-            layer.setStyle(baseStyle);
-          });
-          layer.on('click', () => {
-            layer.bringToFront();
-            layer.setStyle({ weight: 8, opacity: 1 });
-          });
+          layer.bindPopup(`<div style="font-family:'Noto Sans JP',sans-serif;font-size:12px;"><strong>${escapeHtml(name)}</strong> <span style="color:#63585D;">[${dirLabel}]</span><br/><span style="color:#63585D;">※道路規制等により変更となる場合があります</span></div>`);
+          layer.on('mouseover', () => { layer.bringToFront(); layer.setStyle({ weight: 8, opacity: 1 }); });
+          layer.on('mouseout', () => layer.setStyle(baseStyle));
+          layer.on('click', () => { layer.bringToFront(); layer.setStyle({ weight: 8, opacity: 1 }); });
         }
       }).addTo(shuttleLayerGroup);
     }
@@ -3868,9 +3070,7 @@ function renderMarkers(items, preserveMapView = false) {
         const geojson = await res.json();
         shuttleFeatures = Array.isArray(geojson.features) ? geojson.features : [];
         renderShuttleRoutes();
-      } catch (e) {
-        // オフライン・未配置時はスキップ
-      }
+      } catch (e) {}
     }
 
     const toggleShuttleBtn = document.getElementById('toggleShuttleBtn');
@@ -3888,14 +3088,9 @@ function renderMarkers(items, preserveMapView = false) {
     saveCustomCourse();
     (() => {
       const params = new URLSearchParams(window.location.search);
-      if (params.get('mycourse')) {
-        selectedCourse = 'custom';
-      } else if (params.get('course') && MODEL_COURSES[params.get('course')]) {
-        selectedCourse = params.get('course');
-      }
-      document.querySelectorAll('#coursePills .course-pill').forEach(b => {
-        b.classList.toggle('active', b.dataset.course === selectedCourse);
-      });
+      if (params.get('mycourse')) selectedCourse = 'custom';
+      else if (params.get('course') && MODEL_COURSES[params.get('course')]) selectedCourse = params.get('course');
+      document.querySelectorAll('#coursePills .course-pill').forEach(b => b.classList.toggle('active', b.dataset.course === selectedCourse));
     })();
     initMap();
     buildFilterUI();
