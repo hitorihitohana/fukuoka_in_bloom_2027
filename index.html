@@ -390,24 +390,19 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding-bottom: 12px; /* 下部 PICK UP 帯と重なる分の逃げ */
       transition: transform 0.2s ease, width 0.2s ease, height 0.2s ease, box-shadow 0.2s ease;
     }
     .kv-banner-card.scale-lg {
       width: 86px;
       height: 86px;
       border-radius: 20px;
-      padding-bottom: 14px;
     }
     .kv-banner-card img {
-      max-width: 100%;
-      max-height: 100%;
-      width: auto;
-      height: auto;
-      object-fit: contain;
-      object-position: center center;
-      display: block;
-      margin: auto;
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important; /* 余白なく枠いっぱいに中央表示 */
+      object-position: center center !important;
+      display: block !important;
     }
     }
     .kv-banner-tag {
