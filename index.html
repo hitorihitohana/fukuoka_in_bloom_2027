@@ -435,6 +435,7 @@
     .spot-card.cat-satellite { border-top: 4px solid var(--purple-accent); }
     .spot-card.cat-flower { border-top: 4px solid var(--pink-accent); }
     .spot-card.cat-pickup { border-top: 4px solid var(--ffs-magenta); }
+    .spot-card.cat-course_spot { border-top: 4px solid #4F7D34; }
 
     .card-top-bar {
       padding: 9px 14px;
@@ -463,6 +464,7 @@
     .cat-badge.satellite { background: var(--purple-accent); }
     .cat-badge.venue { background: #2E5B4E; color: #FFFFFF; }
     .cat-badge.pickup { background: var(--ffs-magenta); color: #FFFFFF; }
+    .cat-badge.course_spot { background: #4F7D34; color: #FFFFFF; }
 
     .tag {
       font-size: 11px;
@@ -510,6 +512,7 @@
     .sample-photo-art.satellite { background: linear-gradient(135deg, #F3ECF9 0%, #FCE4EC 100%); color: #542B7D; }
     .sample-photo-art.ready { background: linear-gradient(135deg, #FFF5F8 0%, #F4F8F0 100%); color: var(--pink-accent); }
     .sample-photo-art.pickup { background: linear-gradient(135deg, #FBE9F1 0%, #F3ECF9 100%); color: var(--ffs-magenta-dark); }
+    .sample-photo-art.course_spot { background: linear-gradient(135deg, #EEF4EA 0%, #FFF8E1 100%); color: #3B5F26; }
     .sample-emoji { font-size: 26px; }
     .sample-label { font-size: 12.5px; font-weight: 800; }
     .sample-sub { font-size: 11px; opacity: 0.85; }
@@ -1675,7 +1678,8 @@
       satellite: { label: '🎪 サテライト', short: 'サテライト会場' },
       pickup: { label: '✨ PICK UP', short: 'PICK UP' },
       access: { label: '🚌 アクセス', short: 'アクセス' },
-      base: { label: '🏛️ PICK UP／アクセス', short: 'PICK UP／アクセス' }
+      base: { label: '🏛️ PICK UP／アクセス', short: 'PICK UP／アクセス' },
+      course_spot: { label: '🌿 立ち寄りスポット', short: '立ち寄りスポット' }
     };
     const PICKUP_CATS = new Set(['venue', 'satellite', 'pickup']);
     const ACCESS_CATS = new Set(['bus']);
@@ -2272,7 +2276,8 @@
       const benefitItems = filtered.filter(item => item.category === 'benefit' && !isRegionalBenefit(item));
       const mainItems = [...flowerItems, ...benefitItems];
 
-      const tabMapItems = [...mainItems, ...pickupItems, ...accessItems].filter(i => i.lat !== null && i.lng !== null);
+      const courseSpotMapItems = SAMPLE_ITEMS.filter(i => i.category === 'course_spot' && i.lat !== null && i.lng !== null && (selectedArea === 'すべて' || normalizeArea(i.area) === selectedArea));
+      const tabMapItems = [...mainItems, ...pickupItems, ...accessItems, ...courseSpotMapItems].filter(i => i.lat !== null && i.lng !== null);
       const baseMapItems = showBaseOnMap
         ? SAMPLE_ITEMS.filter(i =>
             isPublicItem(i) &&
@@ -2989,9 +2994,11 @@
     }
 
     const PICKUP_CSV_URL = './pickup.csv';
-    function resolvePickupImage(row) {
+    function resolvePickupImage(row, id = '') {
       const raw = String(row.image ?? row.images ?? '').trim();
       if (raw) return /^(https?:\/\/|\/|\.\/|\.\.\/)/.test(raw) ? raw : `./images/${raw}`;
+      const cleanId = String(id || row.id || '').trim();
+      if (cleanId) return `./images/${cleanId}.webp`;
       return '';
     }
 
@@ -3009,7 +3016,7 @@
         period_start: row.period_start || '', period_end: row.period_end || '', hours: row.hours || '',
         status: String(row.status || 'published').trim().toLowerCase(), lat: hasValidCoords ? latNum : null, lng: hasValidCoords ? lngNum : null,
         emoji: row.emoji || (cat === 'venue' ? '💐' : (cat === 'satellite' ? '🎪' : '✨')),
-        label: row.label || 'PICK UP', image: resolvePickupImage(row), pin_type: String(row.pin_type || 'normal').trim().toLowerCase(),
+        label: row.label || 'PICK UP', image: resolvePickupImage(row, id), pin_type: String(row.pin_type || 'normal').trim().toLowerCase(),
         url: getSafeOfficialUrl(row.url)
       };
     }
@@ -3031,9 +3038,11 @@
     }
 
     const SPOTS_CSV_URL = './spots.csv';
-    function resolveSpotImage(row) {
+    function resolveSpotImage(row, id = '') {
       const raw = String(row.image ?? row.images ?? '').trim();
       if (raw) return /^(https?:\/\/|\/|\.\/|\.\.\/)/.test(raw) ? raw : `./images/${raw}`;
+      const cleanId = String(id || row.id || '').trim();
+      if (cleanId) return `./images/${cleanId}.webp`;
       return '';
     }
 
@@ -3061,7 +3070,7 @@
         lng: hasValidCoords ? lngNum : null,
         emoji: row.emoji || '🌸',
         label: row.label || row.type || 'まちなか花装飾',
-        image: resolveSpotImage(row),
+        image: resolveSpotImage(row, id),
         url: getSafeOfficialUrl(row.url)
       };
     }
@@ -3075,6 +3084,54 @@
         const nonFlowers = SAMPLE_ITEMS.filter(item => item.category !== 'flower');
         SAMPLE_ITEMS.length = 0;
         SAMPLE_ITEMS.push(...parsed, ...nonFlowers);
+        visitedOrder = loadVisited();
+        visitedSet = new Set(visitedOrder);
+        buildFilterUI();
+        render();
+      } catch (e) {}
+    }
+
+    const COURSE_SPOTS_CSV_URL = './course_spots.csv';
+    function resolveCourseSpotImage(row, id = '') {
+      const raw = String(row.image ?? row.images ?? '').trim();
+      if (raw) return /^(https?:\/\/|\/|\.\/|\.\.\/)/.test(raw) ? raw : `./images/${raw}`;
+      const cleanId = String(id || row.id || '').trim();
+      if (cleanId) return `./images/${cleanId}.webp`;
+      return '';
+    }
+
+    function csvRowToCourseSpotItem(row, index) {
+      const rawLat = (row.lat ?? '').trim(), rawLng = (row.lng ?? '').trim();
+      const latNum = (rawLat === '' || rawLat.toLowerCase() === 'null') ? null : Number(rawLat);
+      const lngNum = (rawLng === '' || rawLng.toLowerCase() === 'null') ? null : Number(rawLng);
+      const hasValidCoords = Number.isFinite(latNum) && Number.isFinite(lngNum);
+      const id = (row.id || `C-${String(index + 1).padStart(2, '0')}`).trim();
+      return {
+        id, category: 'course_spot', no: '',
+        name: row.name || '立ち寄りスポット',
+        area: normalizeArea(row.area || '市内'),
+        location_detail: row.location_detail || '',
+        description: row.description || '',
+        hours: row.hours || '',
+        status: String(row.status || 'published').trim().toLowerCase(),
+        lat: hasValidCoords ? latNum : null,
+        lng: hasValidCoords ? lngNum : null,
+        emoji: row.emoji || '🌿',
+        label: row.label || '立ち寄りスポット',
+        image: resolveCourseSpotImage(row, id),
+        url: getSafeOfficialUrl(row.url)
+      };
+    }
+
+    async function loadCourseSpotsFromCsv() {
+      try {
+        const res = await fetch(COURSE_SPOTS_CSV_URL, { cache: 'no-store' });
+        if (!res.ok) return;
+        const parsed = parseCsvText(await res.text()).map(csvRowToCourseSpotItem).filter(item => item.name);
+        if (parsed.length === 0) return;
+        const nonCourseSpots = SAMPLE_ITEMS.filter(item => item.category !== 'course_spot');
+        SAMPLE_ITEMS.length = 0;
+        SAMPLE_ITEMS.push(...nonCourseSpots, ...parsed);
         visitedOrder = loadVisited();
         visitedSet = new Set(visitedOrder);
         buildFilterUI();
@@ -3197,6 +3254,7 @@
     loadSpotsFromCsv();
     loadBenefitsFromCsv();
     loadPickupFromCsv();
+    loadCourseSpotsFromCsv();
     loadCoursesFromCsv();
     loadShuttleRoutes();
   </script>
