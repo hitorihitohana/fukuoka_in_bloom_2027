@@ -527,6 +527,38 @@
       font-weight: 800;
       line-height: 1.35;
     }
+    .spot-name-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .spot-name-row .spot-name {
+      min-width: 0;
+      flex: 1;
+    }
+    .hp-link-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ffs-magenta);
+      border: 1px solid rgba(209, 63, 123, 0.35);
+      background: #FFF7FA;
+      border-radius: 999px;
+      padding: 2px 8px;
+      text-decoration: none;
+      white-space: nowrap;
+      line-height: 1.4;
+      transition: all 0.15s ease;
+    }
+    .hp-link-btn:hover {
+      background: var(--ffs-magenta);
+      color: #fff;
+      border-color: var(--ffs-magenta);
+    }
     .spot-location {
       font-size: 12px;
       font-weight: 600;
@@ -2707,6 +2739,11 @@
            </div>`
         : '';
 
+      const hpUrl = getSafeOfficialUrl(item.url);
+      const hpHtml = hpUrl
+        ? `<a class="hp-link-btn" href="${escapeHtml(hpUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">HP ↗</a>`
+        : '';
+
       return `
         <article class="spot-card cat-${escapeHtml(item.category)} ${visitedSet.has(item.id) ? 'is-visited' : ''}" id="card-${escapeHtml(item.id)}">
           <div class="card-top-bar">
@@ -2727,7 +2764,10 @@
             </div>
           </div>
           <div class="card-body">
-            <h3 class="spot-name">${escapeHtml(item.name)}</h3>
+            <div class="spot-name-row">
+              <h3 class="spot-name">${escapeHtml(item.name)}</h3>
+              ${hpHtml}
+            </div>
             ${item.location_detail ? `<div class="${locClass}">📍 ${escapeHtml(item.location_detail)}</div>` : ''}
             ${benefitHtml}
             ${item.description ? `<p class="spot-desc">${escapeHtml(item.description)}</p>` : ''}
@@ -2866,6 +2906,11 @@
       setTimeout(() => { if (map) map.invalidateSize(); }, 280);
     });
 
+    function getSafeOfficialUrl(raw) {
+      const s = String(raw || '').trim();
+      return /^https?:\/\//i.test(s) ? s : '';
+    }
+
     const BENEFITS_CSV_URL = './benefits.csv';
     function parseCsvText(text) {
       const clean = String(text || '').replace(/^\uFEFF/, '');
@@ -2922,7 +2967,8 @@
         location_detail: row.location_detail || '', benefit: row.benefit || '', description: row.description || '',
         period_start: row.period_start || '', period_end: row.period_end || '', hours: row.hours || '',
         status: String(row.status || '').trim().toLowerCase(), lat: hasValidCoords ? latNum : null, lng: hasValidCoords ? lngNum : null,
-        emoji: row.emoji || '🎫', label: row.label || 'チケット優待（CSV）', image: resolveBenefitImage(row, id)
+        emoji: row.emoji || '🎫', label: row.label || 'チケット優待（CSV）', image: resolveBenefitImage(row, id),
+        url: getSafeOfficialUrl(row.url)
       };
     }
 
@@ -2963,7 +3009,8 @@
         period_start: row.period_start || '', period_end: row.period_end || '', hours: row.hours || '',
         status: String(row.status || 'published').trim().toLowerCase(), lat: hasValidCoords ? latNum : null, lng: hasValidCoords ? lngNum : null,
         emoji: row.emoji || (cat === 'venue' ? '💐' : (cat === 'satellite' ? '🎪' : '✨')),
-        label: row.label || 'PICK UP', image: resolvePickupImage(row), pin_type: String(row.pin_type || 'normal').trim().toLowerCase()
+        label: row.label || 'PICK UP', image: resolvePickupImage(row), pin_type: String(row.pin_type || 'normal').trim().toLowerCase(),
+        url: getSafeOfficialUrl(row.url)
       };
     }
 
@@ -2976,6 +3023,58 @@
         const nonPickups = SAMPLE_ITEMS.filter(item => !PICKUP_CATS.has(item.category));
         SAMPLE_ITEMS.length = 0;
         SAMPLE_ITEMS.push(...nonPickups, ...parsed);
+        visitedOrder = loadVisited();
+        visitedSet = new Set(visitedOrder);
+        buildFilterUI();
+        render();
+      } catch (e) {}
+    }
+
+    const SPOTS_CSV_URL = './spots.csv';
+    function resolveSpotImage(row) {
+      const raw = String(row.image ?? row.images ?? '').trim();
+      if (raw) return /^(https?:\/\/|\/|\.\/|\.\.\/)/.test(raw) ? raw : `./images/${raw}`;
+      return '';
+    }
+
+    function csvRowToSpotItem(row, index) {
+      const rawLat = (row.lat ?? '').trim(), rawLng = (row.lng ?? '').trim();
+      const latNum = (rawLat === '' || rawLat.toLowerCase() === 'null') ? null : Number(rawLat);
+      const lngNum = (rawLng === '' || rawLng.toLowerCase() === 'null') ? null : Number(rawLng);
+      const hasValidCoords = Number.isFinite(latNum) && Number.isFinite(lngNum);
+      const rawNo = String(row.no ?? (index + 1)).trim().replace(/[^0-9]/g, '');
+      const no = rawNo ? rawNo.padStart(2, '0') : String(index + 1).padStart(2, '0');
+      const id = (row.id || `F-${no}`).trim();
+      return {
+        id, category: 'flower', no,
+        name: row.name || 'まちなか花装飾スポット',
+        area: normalizeArea(row.area || '天神'),
+        type: row.type || '',
+        location_detail: row.location_detail || '',
+        description: row.description || '',
+        designer: row.designer || '',
+        contractor: row.contractor || '',
+        hours: row.hours || '',
+        status: String(row.status || 'published').trim().toLowerCase(),
+        open_note: row.open_note || '',
+        lat: hasValidCoords ? latNum : null,
+        lng: hasValidCoords ? lngNum : null,
+        emoji: row.emoji || '🌸',
+        label: row.label || row.type || 'まちなか花装飾',
+        image: resolveSpotImage(row),
+        url: getSafeOfficialUrl(row.url)
+      };
+    }
+
+    async function loadSpotsFromCsv() {
+      try {
+        const res = await fetch(SPOTS_CSV_URL, { cache: 'no-store' });
+        if (!res.ok) return;
+        const parsed = parseCsvText(await res.text()).map(csvRowToSpotItem).filter(item => item.name);
+        if (parsed.length === 0) return;
+        const nonFlowers = SAMPLE_ITEMS.filter(item => item.category !== 'flower');
+        SAMPLE_ITEMS.length = 0;
+        SAMPLE_ITEMS.push(...parsed, ...nonFlowers);
         visitedOrder = loadVisited();
         visitedSet = new Set(visitedOrder);
         buildFilterUI();
@@ -3095,6 +3194,7 @@
     initMap();
     buildFilterUI();
     render();
+    loadSpotsFromCsv();
     loadBenefitsFromCsv();
     loadPickupFromCsv();
     loadCoursesFromCsv();
