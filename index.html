@@ -272,6 +272,34 @@
     .custom-pin.visited-pin .pin-front-badge.pin-bus { background: var(--navy-accent); font-size: 13px; }
     .custom-pin.visited-pin .pin-front-badge.pin-venue { background: #2E7D32; font-size: 14px; }
     .custom-pin.visited-pin .pin-front-badge.pin-satellite { background: var(--purple-accent); font-size: 13px; }
+
+    /* 小さな地下鉄駅バッジ */
+    .subway-badge-marker {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    .subway-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid #1E4E79;
+      color: #1E4E79;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1.2;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(30, 78, 121, 0.18);
+      cursor: pointer;
+    }
+    .subway-badge.line-nanakuma {
+      border-color: #2E7D32;
+      color: #2E7D32;
+    }
     .custom-pin.visited-pin .pin-front-badge.pin-pickup { background: var(--ffs-magenta); font-size: 13px; }
     .custom-pin {
       border: 2px solid #fff;
@@ -1092,6 +1120,12 @@
       text-align: center;
       box-shadow: 0 2px 5px rgba(0,0,0,0.22);
     }
+    .course-legend-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .course-legend-line {
       display: inline-flex;
       align-items: center;
@@ -1099,6 +1133,37 @@
       font-size: 11.5px;
       font-weight: 700;
       color: var(--text-sub);
+      white-space: nowrap;
+    }
+    .course-route-legend {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+    .course-route-legend.is-visible {
+      display: inline-flex;
+    }
+    @media (max-width: 640px) {
+      .course-bar {
+        gap: 8px;
+        padding: 9px 12px;
+      }
+      .course-legend-group {
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        gap: 10px;
+        padding-bottom: 2px;
+      }
+      .course-legend-group::-webkit-scrollbar {
+        display: none;
+      }
+      .course-legend-line {
+        font-size: 11px;
+        flex: 0 0 auto;
+      }
     }
     .dot {
       width: 10px;
@@ -1453,16 +1518,16 @@
         <button type="button" class="course-pill" data-course="cafe">☕ 浄水・カフェ優待（約60分）</button>
         <button type="button" class="course-pill" data-course="custom">✨ マイコースをつくる <span id="customCourseCount">(0)</span></button>
       </div>
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <div class="course-legend-group" id="courseLegendGroup">
+        <span class="course-legend-line"><span class="dot" style="background:#2E7D32"></span>PICK UP</span>
         <span class="course-legend-line"><span class="dot" style="background:var(--pink-accent)"></span>まちなか花装飾</span>
         <span class="course-legend-line"><span class="dot" style="background:var(--gold-accent)"></span>チケット優待施設</span>
-        <span class="course-legend-line"><span class="dot" style="background:#2E7D32"></span>PICK UP（メイン会場）</span>
-        <span class="course-legend-line"><span class="dot" style="background:var(--purple-accent)"></span>サテライト</span>
-        <span class="course-legend-line"><span class="dot" style="background:var(--navy-accent)"></span>バス</span>
-        <span class="course-legend-line"><span class="legend-dash-green"></span>推奨コース</span>
-        <span class="course-legend-line"><span class="legend-line-outbound"></span>─── 往路</span>
-        <span class="course-legend-line"><span class="legend-line-inbound"></span>- - - 復路</span>
-        <span class="course-legend-line">🌸 訪問で開花</span>
+        <span class="course-legend-line"><span class="dot" style="background:var(--navy-accent)"></span>シャトルバス</span>
+        <span class="course-route-legend" id="courseRouteLegend">
+          <span class="course-legend-line"><span class="legend-dash-green"></span>推奨コース</span>
+          <span class="course-legend-line"><span class="legend-line-outbound"></span>─── 往路</span>
+          <span class="course-legend-line"><span class="legend-line-inbound"></span>- - - 復路</span>
+        </span>
         <span class="course-info-chip" id="courseInfoChip" style="display:none;"></span>
       </div>
     </section>
@@ -1675,6 +1740,7 @@
       benefit: { label: 'チケット優待施設', short: 'チケット優待施設' },
       venue: { label: '🌿 メイン会場', short: 'メイン会場' },
       bus: { label: '🚌 シャトルバス', short: 'シャトルバス乗り場' },
+      subway: { label: '🚇 地下鉄駅', short: '地下鉄駅' },
       satellite: { label: '🎪 サテライト', short: 'サテライト会場' },
       pickup: { label: '✨ PICK UP', short: 'PICK UP' },
       access: { label: '🚌 アクセス', short: 'アクセス' },
@@ -1683,7 +1749,7 @@
     };
     const PICKUP_CATS = new Set(['venue', 'satellite', 'pickup']);
     const ACCESS_CATS = new Set(['bus']);
-    const BASE_CATS = new Set(['venue', 'satellite', 'bus', 'pickup']);
+    const BASE_CATS = new Set(['venue', 'satellite', 'bus', 'subway', 'pickup']);
     let showBaseOnMap = true;
 
     const MODEL_COURSES = {
@@ -2480,6 +2546,8 @@
       courseLayerGroup.clearLayers();
       const infoChip = document.getElementById('courseInfoChip');
       const course = getActiveCourseData();
+      const routeLegend = document.getElementById('courseRouteLegend');
+      if (routeLegend) routeLegend.classList.toggle('is-visible', Boolean(course));
       if (!course) {
         if (infoChip) infoChip.style.display = 'none';
         renderCourseTimeline(null);
@@ -2667,6 +2735,23 @@
           marker.on('click', () => bringMarkerToFront(item.id));
           markersById[item.id] = marker;
           featuredMarkerRecords.push({ id: item.id, lat: item.lat, lng: item.lng, marker });
+          bounds.push([item.lat, item.lng]);
+          return;
+        }
+
+        if (item.category === 'subway') {
+          const isNanakuma = String(item.line || '').includes('七隈線') && !String(item.line || '').includes('空港線');
+          const subwayIcon = L.divIcon({
+            className: 'subway-badge-marker',
+            html: `<span class="subway-badge ${isNanakuma ? 'line-nanakuma' : ''}">🚇 ${escapeHtml(item.name)}</span>`,
+            iconSize: null,
+            iconAnchor: [32, 12]
+          });
+          const marker = L.marker([item.lat, item.lng], {
+            icon: subwayIcon,
+            zIndexOffset: 200
+          }).bindPopup(buildSpotPopupHtml(item)).addTo(markerLayerGroup);
+          markersById[item.id] = marker;
           bounds.push([item.lat, item.lng]);
           return;
         }
@@ -3256,7 +3341,48 @@
     loadPickupFromCsv();
     loadCourseSpotsFromCsv();
     loadCoursesFromCsv();
+    const ACCESS_CSV_URL = './access.csv';
+
+    function csvRowToAccessItem(row, index) {
+      const rawLat = (row.lat ?? '').trim(), rawLng = (row.lng ?? '').trim();
+      const latNum = (rawLat === '' || rawLat.toLowerCase() === 'null') ? null : Number(rawLat);
+      const lngNum = (rawLng === '' || rawLng.toLowerCase() === 'null') ? null : Number(rawLng);
+      const hasValidCoords = Number.isFinite(latNum) && Number.isFinite(lngNum);
+      const rawCat = String(row.category || 'bus').trim().toLowerCase();
+      const cat = (rawCat === 'subway') ? 'subway' : 'bus';
+      const id = (row.id || `${cat === 'subway' ? 'T' : 'S'}-CSV-${index + 1}`).trim();
+      return {
+        id, category: cat, no: '',
+        name: row.name || (cat === 'subway' ? '地下鉄駅' : 'シャトルバス乗り場'),
+        area: normalizeArea(row.area || '市内'),
+        line: row.line || '',
+        location_detail: row.location_detail || '',
+        description: row.description || '',
+        hours: row.hours || '',
+        status: String(row.status || 'published').trim().toLowerCase(),
+        lat: hasValidCoords ? latNum : null,
+        lng: hasValidCoords ? lngNum : null,
+        emoji: row.emoji || (cat === 'subway' ? '🚇' : '🚌'),
+        label: row.label || (cat === 'subway' ? '地下鉄駅' : 'シャトルバス乗り場')
+      };
+    }
+
+    async function loadAccessFromCsv() {
+      try {
+        const res = await fetch(ACCESS_CSV_URL, { cache: 'no-store' });
+        if (!res.ok) return;
+        const parsed = parseCsvText(await res.text()).map(csvRowToAccessItem).filter(item => item.name);
+        if (parsed.length === 0) return;
+        const nonAccess = SAMPLE_ITEMS.filter(item => item.category !== 'bus' && item.category !== 'subway');
+        SAMPLE_ITEMS.length = 0;
+        SAMPLE_ITEMS.push(...nonAccess, ...parsed);
+        buildFilterUI();
+        render(true);
+      } catch (e) {}
+    }
+
     loadShuttleRoutes();
+    loadAccessFromCsv();
   </script>
 </body>
 </html>
